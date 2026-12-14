@@ -1,7 +1,8 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { projects } from './data.js'
+import { projects, studio, imgPath } from './data.js'
+import { sizes } from './imageSizes.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -10,40 +11,63 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const finePointer = matchMedia('(pointer: fine)').matches
 const pad = (n) => String(n).padStart(2, '0')
+const size = (p, n) => sizes[p.slug]?.[n] || [1600, 1000]
+const isPortrait = (p, n) => { const [w, h] = size(p, n); return h > w }
+const waLink = `https://wa.me/${studio.phoneRaw}`
 
 /* ------------------------------------------------------------------ */
-/* Render content from data.js                                         */
+/* Contact details                                                     */
 /* ------------------------------------------------------------------ */
-$('.work__list').innerHTML = projects.map((p, i) => `
-  <a href="#work/${p.slug}" class="project" data-i="${i}">
-    <div class="project__media"><img src="${p.img}" alt="${p.title}" loading="lazy" /></div>
+$$('[data-tel]').forEach((a) => { a.href = `tel:+${studio.phoneRaw}`; a.textContent = studio.phone })
+$$('[data-mail]').forEach((a) => { a.href = `mailto:${studio.email}`; a.textContent = studio.email })
+$$('[data-wa]').forEach((a) => { a.href = waLink })
+$$('[data-address]').forEach((el) => { el.textContent = studio.address })
+$$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear() })
+$$('[data-contact-line]').forEach((el) => { el.textContent = `${studio.phone} — ${studio.email} — Sylhet, Bangladesh` })
+
+/* ------------------------------------------------------------------ */
+/* Render work grid + index                                            */
+/* ------------------------------------------------------------------ */
+$('.work__list').innerHTML = projects.map((p, i) => {
+  const [w, h] = size(p, p.cover)
+  return `
+  <a href="#work/${p.slug}" class="project ${h > w ? 'project--portrait' : ''}" data-i="${i}">
+    <div class="project__media" style="aspect-ratio:${w}/${h}"><img src="${imgPath(p, p.cover)}" alt="${p.title}" width="${w}" height="${h}" loading="lazy" /></div>
     <div class="project__meta">
       <span class="project__num">${pad(i + 1)}</span>
       <h3>${p.title}</h3>
-      <span>${p.cat} — ${p.year}</span>
+      <span>${p.type} — ${p.location}</span>
     </div>
-  </a>`).join('')
+  </a>`
+}).join('')
 $('.work__count').textContent = `(${pad(projects.length)})`
 
 $('.index__list').innerHTML = projects.map((p, i) => `
   <li class="index__row" data-i="${i}" data-hover>
-    <span>${pad(i + 1)}</span><h3>${p.title}</h3><span>${p.cat}</span><span>${p.year}</span>
+    <span>${pad(i + 1)}</span><h3>${p.title}</h3><span>${p.location}</span><span>${p.year ?? '—'}</span>
   </li>`).join('')
 
 /* ------------------------------------------------------------------ */
-/* Text splitting (no plugin needed)                                   */
+/* Text splitting                                                      */
 /* ------------------------------------------------------------------ */
 function splitChars(el) {
   const line = document.createElement('span')
   line.className = 'split-line'
   ;[...el.childNodes].forEach((node) => {
     if (node.nodeType === Node.TEXT_NODE) {
-      for (const ch of node.textContent.trim()) {
-        const s = document.createElement('span')
-        s.className = 'split-char'
-        s.textContent = ch === ' ' ? ' ' : ch
-        line.appendChild(s)
-      }
+      // Each word is its own mask so long titles wrap between words, never inside one
+      node.textContent.trim().split(/\s+/).filter(Boolean).forEach((word, wi) => {
+        if (wi > 0 || line.childNodes.length) line.appendChild(document.createTextNode(' '))
+        const w = document.createElement('span')
+        w.className = 'split-word'
+        for (const ch of word) {
+          const s = document.createElement('span')
+          s.className = 'split-char'
+          s.textContent = ch
+          w.appendChild(s)
+        }
+        line.appendChild(w)
+      })
     } else {
       node.classList.add('split-char')
       line.appendChild(node)
@@ -55,13 +79,12 @@ function splitChars(el) {
 }
 
 function splitWords(el) {
-  el.innerHTML = el.textContent.trim().split(/\s+/)
-    .map((w) => `<span class="word">${w}</span>`).join(' ')
+  el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="word">${w}</span>`).join(' ')
   return $$('.word', el)
 }
 
 /* ------------------------------------------------------------------ */
-/* Smooth scroll (Lenis) wired to GSAP's ticker + ScrollTrigger        */
+/* Smooth scroll                                                       */
 /* ------------------------------------------------------------------ */
 const lenis = reduceMotion ? null : new Lenis({ lerp: 0.09 })
 if (lenis) {
@@ -69,9 +92,8 @@ if (lenis) {
   gsap.ticker.add((t) => lenis.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)
 }
-const scrollTo = (target) => (lenis ? lenis.scrollTo(target, { duration: 1.6 }) : $(target)?.scrollIntoView())
+const scrollTo = (target) => (lenis ? lenis.scrollTo(target, { duration: 1.6 }) : (target === 0 ? window.scrollTo(0, 0) : $(target)?.scrollIntoView()))
 
-// Anchor links scroll smoothly
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]:not(.project)')
   if (!a) return
@@ -82,19 +104,18 @@ document.addEventListener('click', (e) => {
 })
 
 /* ------------------------------------------------------------------ */
-/* Live clock in the nav                                               */
+/* Sylhet clock                                                        */
 /* ------------------------------------------------------------------ */
 const clock = $('.nav__clock')
-const tick = () => (clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }))
+const tick = () => (clock.textContent = `Sylhet ${new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit' })}`)
 tick(); setInterval(tick, 1000)
 
 /* ------------------------------------------------------------------ */
-/* 1 + 2. Preloader → hero reveal                                      */
+/* Preloader → hero                                                    */
 /* ------------------------------------------------------------------ */
 const heroChars = $$('.hero__title [data-split]').flatMap(splitChars)
 gsap.set(heroChars, { yPercent: 115 })
 gsap.set('[data-fade]', { autoAlpha: 0, y: 24 })
-
 document.body.classList.add('is-loading')
 lenis?.stop()
 
@@ -102,15 +123,17 @@ const counter = { v: 0 }
 const countEl = $('.preloader__count span')
 const intro = gsap.timeline({ paused: true })
 intro
-  .to(counter, { v: 100, duration: 2, ease: 'power3.inOut', onUpdate: () => (countEl.textContent = Math.round(counter.v)) })
+  .from('.preloader__name', { autoAlpha: 0, y: 20, duration: 0.6 })
+  .to(counter, { v: 100, duration: 2, ease: 'power3.inOut', onUpdate: () => (countEl.textContent = Math.round(counter.v)) }, 0)
   .to('.preloader__bar i', { scaleX: 1, duration: 2, ease: 'power3.inOut' }, 0)
   .to('.preloader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' })
-  .to(heroChars, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.025 }, '-=0.55')
+  .to(heroChars, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.02, clearProps: 'transform' }, '-=0.55')
   .to('[data-fade]', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.12 }, '-=0.9')
   .add(() => {
     $('.preloader').style.display = 'none'
     document.body.classList.remove('is-loading')
     lenis?.start()
+    openFromHash()
   })
 
 document.fonts.ready.then(() => {
@@ -118,60 +141,52 @@ document.fonts.ready.then(() => {
   reduceMotion ? intro.progress(1) : intro.play()
 })
 
-// Hero title drifts up slower than the page
 gsap.to('.hero__title', {
   yPercent: -18, ease: 'none',
   scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
 })
 
 /* ------------------------------------------------------------------ */
-/* Scroll reveals for every other [data-split] heading                 */
+/* Page reveals                                                        */
 /* ------------------------------------------------------------------ */
 $$('[data-split]').filter((el) => !el.closest('.hero')).forEach((el) => {
-  const chars = splitChars(el)
-  gsap.from(chars, {
+  gsap.from(splitChars(el), {
     yPercent: 115, duration: 1.1, ease: 'expo.out', stagger: 0.03,
     scrollTrigger: { trigger: el, start: 'top 88%' },
   })
 })
 
-/* ------------------------------------------------------------------ */
-/* Marquee that speeds up with scroll velocity                         */
-/* ------------------------------------------------------------------ */
-const marquee = gsap.to('.marquee__track', { xPercent: -50, duration: 22, ease: 'none', repeat: -1 })
+const marquee = gsap.to('.marquee__track', { xPercent: -50, duration: 26, ease: 'none', repeat: -1 })
 lenis?.on('scroll', ({ velocity }) => {
   gsap.to(marquee, { timeScale: 1 + Math.min(Math.abs(velocity) * 0.25, 6), duration: 0.2, overwrite: true })
   gsap.to(marquee, { timeScale: 1, duration: 1, delay: 0.2 })
 })
 
-/* ------------------------------------------------------------------ */
-/* 3. Work grid: clip-path reveal + image parallax                     */
-/* ------------------------------------------------------------------ */
 $$('.project').forEach((proj) => {
   const media = $('.project__media', proj)
   const img = $('img', media)
-
   gsap.fromTo(media, { clipPath: 'inset(100% 0% 0% 0%)' }, {
     clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut',
     scrollTrigger: { trigger: media, start: 'top 85%' },
   })
-  gsap.fromTo(img, { yPercent: -10, scale: 1.3 }, {
-    yPercent: 10, scale: 1.12, ease: 'none',
+  gsap.fromTo(img, { yPercent: -8, scale: 1.25 }, {
+    yPercent: 8, scale: 1.1, ease: 'none',
     scrollTrigger: { trigger: media, start: 'top bottom', end: 'bottom top', scrub: true },
   })
   gsap.from($$('.project__meta > *', proj), {
     y: 30, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.08,
     scrollTrigger: { trigger: proj, start: 'bottom 95%' },
   })
+  proj.addEventListener('click', (e) => { e.preventDefault(); openDetail(+proj.dataset.i, media) })
+})
 
-  proj.addEventListener('click', (e) => {
-    e.preventDefault()
-    openDetail(+proj.dataset.i, media)
-  })
+gsap.from('.service', {
+  y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1,
+  scrollTrigger: { trigger: '.services__list', start: 'top 85%' },
 })
 
 /* ------------------------------------------------------------------ */
-/* 4. Index list + image preview that trails the cursor                */
+/* Index + trailing preview                                            */
 /* ------------------------------------------------------------------ */
 const preview = $('.preview')
 const previewImg = $('img', preview)
@@ -184,21 +199,36 @@ gsap.from('.index__row', {
   y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.07,
   scrollTrigger: { trigger: '.index__list', start: 'top 85%' },
 })
+// The preview shows only while the pointer is really over an index row.
+// Checked on every mouse move AND scroll, so it can never get stuck on screen.
+let previewRow = -1
+let pointer = { x: -1, y: -1 }
+function hidePreview() {
+  if (previewRow === -1) return
+  previewRow = -1
+  gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.35, ease: 'power3.in', overwrite: true })
+}
+function syncPreview() {
+  if (!finePointer || current !== -1 || pointer.x < 0) return hidePreview()
+  const row = document.elementFromPoint(pointer.x, pointer.y)?.closest('.index__row')
+  if (!row) return hidePreview()
+  const i = +row.dataset.i
+  if (i === previewRow) return
+  previewRow = i
+  previewImg.src = imgPath(projects[i], projects[i].cover)
+  gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power3.out', overwrite: true })
+}
+lenis ? lenis.on('scroll', syncPreview) : window.addEventListener('scroll', syncPreview, { passive: true })
+document.addEventListener('mouseleave', hidePreview)
 
 $$('.index__row').forEach((row) => {
-  row.addEventListener('mouseenter', () => {
-    previewImg.src = projects[+row.dataset.i].img
-    gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power3.out' })
+  row.addEventListener('click', () => {
+    openDetail(+row.dataset.i, finePointer && previewRow !== -1 ? preview : row)
+    gsap.set(preview, { autoAlpha: 0, scale: 0.6 })
+    previewRow = -1
   })
-  row.addEventListener('click', () => openDetail(+row.dataset.i, finePointer ? preview : row))
-})
-$('.index__list').addEventListener('mouseleave', () => {
-  gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.4, ease: 'power3.in' })
 })
 
-/* ------------------------------------------------------------------ */
-/* 5. About: words light up as you scroll                              */
-/* ------------------------------------------------------------------ */
 const words = splitWords($('[data-words]'))
 gsap.fromTo(words, { opacity: 0.12 }, {
   opacity: 1, ease: 'none', stagger: 0.05,
@@ -206,38 +236,41 @@ gsap.fromTo(words, { opacity: 0.12 }, {
 })
 
 /* ------------------------------------------------------------------ */
-/* Custom cursor                                                       */
+/* Cursor                                                              */
 /* ------------------------------------------------------------------ */
 const cursor = $('.cursor')
 const label = $('.cursor__label')
 const cX = gsap.quickTo(cursor, 'x', { duration: 0.18, ease: 'power3' })
 const cY = gsap.quickTo(cursor, 'y', { duration: 0.18, ease: 'power3' })
-const size = (s) => ({ width: s, height: s, marginLeft: -s / 2, marginTop: -s / 2, duration: 0.45, ease: 'power3.out', overwrite: 'auto' })
+const dot = (s) => ({ width: s, height: s, marginLeft: -s / 2, marginTop: -s / 2, duration: 0.45, ease: 'power3.out', overwrite: 'auto' })
 
 window.addEventListener('mousemove', (e) => {
   cX(e.clientX); cY(e.clientY)
   pX(e.clientX); pY(e.clientY)
   pR(gsap.utils.clamp(-12, 12, (e.clientX - lastX) * 0.6))
   lastX = e.clientX
+  pointer = { x: e.clientX, y: e.clientY }
+  syncPreview()
 })
-
 document.addEventListener('mouseover', (e) => {
-  const view = e.target.closest('.project')
+  const view = e.target.closest('.project, .d-fig, .d-next')
   const hover = e.target.closest('[data-hover], a, button')
+  const text = e.target.closest('.d-fig') ? 'Zoom' : e.target.closest('.d-next') ? 'Next' : 'View'
+  label.textContent = text
   cursor.classList.toggle('is-view', !!view)
-  gsap.to(cursor, size(view ? 90 : hover ? 44 : 12))
+  gsap.to(cursor, dot(view ? 90 : hover ? 44 : 12))
   gsap.to(label, { opacity: view ? 1 : 0, duration: 0.3 })
 })
 
 /* ------------------------------------------------------------------ */
-/* Full-screen menu                                                    */
+/* Menu                                                                */
 /* ------------------------------------------------------------------ */
 let menuOpen = false
 const menuBtn = $('.nav__menu')
 const menuTl = gsap.timeline({ paused: true })
   .set('.menu', { visibility: 'visible' })
   .to('.menu', { clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'expo.inOut' })
-  .from('.menu__links span', { yPercent: 115, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, '-=0.45')
+  .from('.menu__links span', { yPercent: 115, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, '-=0.45')
   .from('.menu__foot', { autoAlpha: 0, y: 20, duration: 0.6 }, '-=0.6')
 
 function toggleMenu() {
@@ -250,58 +283,159 @@ function toggleMenu() {
 menuBtn.addEventListener('click', toggleMenu)
 
 /* ------------------------------------------------------------------ */
-/* 6. Project detail with FLIP-style image expansion                   */
+/* Project detail page                                                 */
 /* ------------------------------------------------------------------ */
 const detail = $('.detail')
+const inner = $('.detail__inner')
 let current = -1
+let detailCtx = null
 
-function fillDetail(i) {
+const fmtNum = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
+
+function detailHTML(i) {
   const p = projects[i]
-  $('.detail__media img', detail).src = p.img
-  $('.detail__num', detail).textContent = pad(i + 1)
-  $('.detail__cat', detail).textContent = `${p.cat} — ${p.year}`
-  $('.detail__title', detail).textContent = p.title
-  $('.detail__text', detail).textContent = p.text
-  detail.scrollTop = 0
-  current = i
+  const next = projects[(i + 1) % projects.length]
+  const [cw, ch] = size(p, p.cover)
+  return `
+    <header class="d-hero">
+      <div class="d-hero__media"><img src="${imgPath(p, p.cover)}" alt="${p.title}" width="${cw}" height="${ch}" /></div>
+      <div class="d-hero__caption">
+        <span class="d-kicker">(${pad(i + 1)}) ${p.type} — ${p.location}</span>
+        <h2 class="d-title">${p.title}</h2>
+      </div>
+    </header>
+
+    <section class="d-intro">
+      <p class="d-summary">${p.summary}</p>
+      <dl class="d-facts">
+        ${p.facts.map(([k, v]) => `<div class="d-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+      </dl>
+    </section>
+
+    ${p.stats.length ? `
+    <section class="d-stats">
+      ${p.stats.map((s) => `
+        <div class="d-stat">
+          <span class="d-stat__num" data-n="${s.n}" data-d="${s.decimals || 0}" data-prefix="${s.prefix || ''}">${s.prefix || ''}${fmtNum(s.n, s.decimals || 0)}</span>
+          <span class="d-stat__label">${s.label}</span>
+        </div>`).join('')}
+    </section>` : ''}
+
+    <section class="d-concept">
+      <span class="d-label">(Concept)</span>
+      <div class="d-concept__text">${p.concept.map((c) => `<p>${c}</p>`).join('')}</div>
+    </section>
+
+    ${p.program.length ? `
+    <section class="d-program">
+      <span class="d-label">(Layout)</span>
+      <div class="d-program__cols">
+        ${p.program.map((g) => `
+          <div class="d-program__col">
+            <h4>${g.title}</h4>
+            <ul>${g.items.map((it) => `<li>${it}</li>`).join('')}</ul>
+          </div>`).join('')}
+      </div>
+    </section>` : ''}
+
+    <section class="d-gallery">
+      <span class="d-label">(Gallery — ${pad(p.gallery.length)} images)</span>
+      <div class="d-gallery__grid">
+        ${p.gallery.map((n, k) => {
+          const [w, h] = size(p, n)
+          return `<figure class="d-fig ${h > w ? 'd-fig--portrait' : ''}" data-k="${k}">
+            <div class="d-fig__inner"><img src="${imgPath(p, n)}" alt="${p.title} — image ${k + 1}" width="${w}" height="${h}" loading="lazy" /></div>
+            <figcaption>${pad(k + 1)} / ${pad(p.gallery.length)}</figcaption>
+          </figure>`
+        }).join('')}
+      </div>
+    </section>
+
+    <section class="d-credits">
+      <span class="d-label">(Credits)</span>
+      <dl>
+        ${p.credits.map(([k, v]) => `<div class="d-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+      </dl>
+      <a class="d-cta" href="${waLink}" target="_blank" rel="noopener" data-hover>Planning something similar? Talk to us →</a>
+    </section>
+
+    <button class="d-next" data-hover>
+      <span class="d-next__label">Next project</span>
+      <span class="d-next__title">${next.title}</span>
+      <span class="d-next__media"><img src="${imgPath(next, next.cover)}" alt="" loading="lazy" /></span>
+    </button>`
 }
 
-function revealDetailText() {
-  const chars = splitChars($('.detail__title', detail))
-  return gsap.timeline()
-    .from(chars, { yPercent: 115, duration: 1.1, ease: 'expo.out', stagger: 0.03 })
-    .from('.detail__meta, .detail__text, .detail__next, .detail__close', { y: 30, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, '-=0.8')
+function animateDetail() {
+  detailCtx?.revert()
+  detailCtx = gsap.context(() => {
+    const st = (trigger, extra = {}) => ({ trigger, scroller: detail, start: 'top 85%', ...extra })
+
+    gsap.from(splitChars($('.d-title', inner)), { yPercent: 115, duration: 1.1, ease: 'expo.out', stagger: 0.03 })
+    gsap.from('.d-kicker, .detail__close', { autoAlpha: 0, y: 20, duration: 0.8, delay: 0.3 })
+    gsap.to('.d-hero__media img', { yPercent: 18, ease: 'none', scrollTrigger: st('.d-hero', { start: 'top top', end: 'bottom top', scrub: true }) })
+
+    gsap.from('.d-summary', { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: st('.d-intro') })
+    gsap.from('.d-intro .d-row', { y: 24, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, scrollTrigger: st('.d-facts') })
+
+    $$('.d-stat__num', inner).forEach((el) => {
+      const n = +el.dataset.n, d = +el.dataset.d, pre = el.dataset.prefix
+      const o = { v: 0 }
+      gsap.to(o, {
+        v: n, duration: 2, ease: 'power3.out',
+        onUpdate: () => (el.textContent = pre + fmtNum(o.v, d)),
+        scrollTrigger: st(el, { start: 'top 90%' }),
+      })
+    })
+
+    gsap.from('.d-concept__text p, .d-program__col', { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: st('.d-concept') })
+    if ($('.d-program', inner)) gsap.from('.d-program li', { x: -20, autoAlpha: 0, duration: 0.7, stagger: 0.05, scrollTrigger: st('.d-program') })
+
+    $$('.d-fig', inner).forEach((fig) => {
+      gsap.fromTo(fig, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', scrollTrigger: st(fig, { start: 'top 90%' }) })
+      gsap.fromTo($('img', fig), { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: st(fig, { start: 'top bottom', end: 'bottom top', scrub: true }) })
+    })
+
+    gsap.from('.d-credits .d-row, .d-cta', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, scrollTrigger: st('.d-credits') })
+  }, inner)
+
+  $$('.d-fig', inner).forEach((fig) => fig.addEventListener('click', () => openLightbox(+fig.dataset.k)))
+  $('.d-next', inner).addEventListener('click', nextProject)
 }
 
 function openDetail(i, sourceEl) {
   if (current !== -1) return
+  current = i
+  const p = projects[i]
   const r = sourceEl.getBoundingClientRect()
-  fillDetail(i)
+  inner.innerHTML = detailHTML(i)
+  detail.scrollTop = 0
   lenis?.stop()
-  history.pushState({ detail: i }, '', `#work/${projects[i].slug}`)
+  history.pushState({ detail: i }, '', `#work/${p.slug}`)
   detail.setAttribute('aria-hidden', 'false')
 
-  // A clone of the image flies from its spot in the grid to the detail header
   const clone = new Image()
-  clone.src = projects[i].img
+  clone.src = imgPath(p, p.cover)
   clone.className = 'flip-clone'
   Object.assign(clone.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` })
   document.body.appendChild(clone)
 
   gsap.timeline()
-    .to(clone, { top: 0, left: 0, width: innerWidth, height: innerHeight * 0.78, duration: 1.15, ease: 'expo.inOut' })
+    .to(clone, { top: 0, left: 0, width: innerWidth, height: innerHeight, duration: 1.15, ease: 'expo.inOut' })
     .fromTo(detail, { autoAlpha: 0, clipPath: 'inset(0 0 0 0)' }, { autoAlpha: 1, duration: 0.5 }, 0.55)
-    .add(() => clone.remove())
-    .add(revealDetailText(), '-=0.3')
+    .add(() => { clone.remove(); animateDetail() })
 }
 
 function closeDetail() {
   if (current === -1) return
+  closeLightbox()
   gsap.to(detail, {
     clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut',
     onComplete: () => {
+      detailCtx?.revert(); detailCtx = null
       gsap.set(detail, { autoAlpha: 0, clipPath: 'inset(0 0 0 0)' })
       detail.setAttribute('aria-hidden', 'true')
+      inner.innerHTML = ''
       current = -1
       lenis?.start()
     },
@@ -312,17 +446,73 @@ function nextProject() {
   const n = (current + 1) % projects.length
   history.replaceState({ detail: n }, '', `#work/${projects[n].slug}`)
   gsap.timeline()
-    .to(detail, { autoAlpha: 0, duration: 0.45, ease: 'power2.in' })
-    .add(() => fillDetail(n))
-    .to(detail, { autoAlpha: 1, duration: 0.45 })
-    .fromTo('.detail__media img', { scale: 1.2 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, '<')
-    .add(revealDetailText(), '<')
+    .to(inner, { autoAlpha: 0, y: -40, duration: 0.5, ease: 'power2.in' })
+    .add(() => {
+      detailCtx?.revert()
+      inner.innerHTML = detailHTML(n)
+      detail.scrollTop = 0
+      current = n
+    })
+    .fromTo(inner, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, duration: 0.5 })
+    .fromTo('.d-hero__media img', { scale: 1.2 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, '<')
+    .add(animateDetail, '<')
 }
 
+function openFromHash() {
+  const m = location.hash.match(/^#work\/(.+)$/)
+  if (!m) return
+  const i = projects.findIndex((p) => p.slug === m[1])
+  if (i === -1) return
+  history.replaceState(null, '', location.pathname)
+  openDetail(i, $(`.project[data-i="${i}"] .project__media`))
+}
+
+window.addEventListener('hashchange', () => { if (current === -1) openFromHash() })
 $('.detail__close').addEventListener('click', () => history.back())
-$('.detail__next').addEventListener('click', nextProject)
 window.addEventListener('popstate', closeDetail)
+
+/* ------------------------------------------------------------------ */
+/* Lightbox                                                            */
+/* ------------------------------------------------------------------ */
+const lb = $('.lightbox')
+const lbImg = $('.lightbox__img')
+let lbIndex = -1
+
+function showLightbox(k, dir = 0) {
+  const p = projects[current]
+  lbIndex = (k + p.gallery.length) % p.gallery.length
+  gsap.timeline()
+    .to(lbImg, { autoAlpha: 0, x: -40 * dir, duration: dir ? 0.2 : 0 })
+    .add(() => {
+      lbImg.src = imgPath(p, p.gallery[lbIndex])
+      lbImg.alt = `${p.title} — image ${lbIndex + 1}`
+      $('.lightbox__count').textContent = `${pad(lbIndex + 1)} / ${pad(p.gallery.length)}`
+    })
+    .fromTo(lbImg, { autoAlpha: 0, x: 40 * dir, scale: dir ? 1 : 0.94 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.5, ease: 'power3.out' })
+}
+function openLightbox(k) {
+  lb.setAttribute('aria-hidden', 'false')
+  gsap.to(lb, { autoAlpha: 1, duration: 0.4 })
+  showLightbox(k)
+}
+function closeLightbox() {
+  if (lbIndex === -1) return
+  lbIndex = -1
+  lb.setAttribute('aria-hidden', 'true')
+  gsap.to(lb, { autoAlpha: 0, duration: 0.3 })
+}
+$('.lightbox__prev').addEventListener('click', () => showLightbox(lbIndex - 1, -1))
+$('.lightbox__next').addEventListener('click', () => showLightbox(lbIndex + 1, 1))
+$('.lightbox__close').addEventListener('click', closeLightbox)
+lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox() })
+
 window.addEventListener('keydown', (e) => {
+  if (lbIndex !== -1) {
+    if (e.key === 'Escape') closeLightbox()
+    if (e.key === 'ArrowRight') showLightbox(lbIndex + 1, 1)
+    if (e.key === 'ArrowLeft') showLightbox(lbIndex - 1, -1)
+    return
+  }
   if (e.key !== 'Escape') return
   if (current !== -1) history.back()
   else if (menuOpen) toggleMenu()

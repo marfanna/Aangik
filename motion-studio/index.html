@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aangik — Studio</title>
+  <title>Aangik Architects &amp; Engineers — Sylhet</title>
+  <meta name="description" content="Aangik Architects & Engineers — architecture, interiors and structural design studio in Sylhet, Bangladesh." />
+  <meta property="og:title" content="Aangik Architects & Engineers" />
+  <meta property="og:description" content="Architecture, interiors and structural design in Sylhet, Bangladesh." />
+  <meta property="og:image" content="/projects/falaq-restaurant/01.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <!-- 1. Preloader -->
+  <!-- Preloader -->
   <div class="preloader" aria-hidden="true">
+    <div class="preloader__name">Aangik Architects &amp; Engineers</div>
     <div class="preloader__count"><span>0</span>%</div>
     <div class="preloader__bar"><i></i></div>
   </div>
@@ -32,24 +37,25 @@
       <li><a href="#work" data-hover><span>Work</span></a></li>
       <li><a href="#index" data-hover><span>Index</span></a></li>
       <li><a href="#about" data-hover><span>Studio</span></a></li>
+      <li><a href="#services" data-hover><span>Services</span></a></li>
       <li><a href="#contact" data-hover><span>Contact</span></a></li>
     </ul>
-    <p class="menu__foot">hello@aangik.com — Copenhagen / Remote</p>
+    <p class="menu__foot" data-contact-line></p>
   </nav>
 
   <main id="top">
-    <!-- 2. Hero -->
+    <!-- Hero -->
     <section class="hero">
-      <h1 class="hero__title" aria-label="Aangik Design Studio">
+      <h1 class="hero__title" aria-label="Aangik Architects and Engineers">
         <span class="line" data-split>Aangik</span>
-        <span class="line line--indent" data-split>Design</span>
-        <span class="line" data-split>Studio<em>®</em></span>
+        <span class="line line--indent" data-split>Architects &amp;</span>
+        <span class="line" data-split>Engineers</span>
       </h1>
       <div class="hero__bottom">
         <p class="hero__intro" data-fade>
-          An independent practice for spatial design and digital craft.
-          We shape buildings, objects and the screens around them —
-          slowly, carefully, and always on purpose.
+          An architecture, interiors and structural design practice based in
+          Sylhet, Bangladesh. We design homes, restaurants and workplaces that
+          make the most of every plot — and every bit of light and air.
         </p>
         <div class="hero__scroll" data-fade>
           <span>Scroll &amp; Discover</span>
@@ -61,12 +67,12 @@
     <!-- Marquee -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span>Architecture — Interiors — Objects — Digital — </span>
-        <span>Architecture — Interiors — Objects — Digital — </span>
+        <span>Architecture — Interiors — Structural Design — Sylhet — </span>
+        <span>Architecture — Interiors — Structural Design — Sylhet — </span>
       </div>
     </div>
 
-    <!-- 3. Selected work (rendered from data.js) -->
+    <!-- Selected work (rendered from data.js) -->
     <section class="work" id="work">
       <header class="section-head">
         <span>(01)</span><h2 data-split>Selected Work</h2><span class="work__count"></span>
@@ -74,50 +80,91 @@
       <div class="work__list"></div>
     </section>
 
-    <!-- 4. Index list with hover preview -->
+    <!-- Index list with hover preview -->
     <section class="index" id="index">
       <header class="section-head">
-        <span>(02)</span><h2 data-split>Index</h2><span>2019 — 2026</span>
+        <span>(02)</span><h2 data-split>Index</h2><span>Sylhet — Chattak — Moulvibazar</span>
       </header>
       <ul class="index__list"></ul>
       <div class="preview" aria-hidden="true"><img alt="" /></div>
     </section>
 
-    <!-- 5. About: words light up on scroll -->
+    <!-- About -->
     <section class="about" id="about">
       <span class="about__tag">(03) Studio</span>
       <p class="about__text" data-words>
-        We believe good work feels inevitable. Every line, surface and pixel
-        earns its place — nothing added for decoration, nothing missing that
-        matters. Small team, long relationships, honest materials.
+        We believe thoughtful design can turn even the most challenging spaces
+        into functional and inspiring places — from a 12.5-foot-wide plot in
+        Chattak to a 120-seat restaurant in Moulvibazar.
       </p>
     </section>
 
-    <!-- Footer -->
+    <!-- Services -->
+    <section class="services" id="services">
+      <header class="section-head">
+        <span>(04)</span><h2 data-split>Services</h2><span>What we do</span>
+      </header>
+      <ol class="services__list">
+        <li class="service" data-hover>
+          <span class="service__num">01</span>
+          <h3>Architectural Design</h3>
+          <p>Homes, apartment buildings and commercial projects — from first sketch and space planning to detailed drawings.</p>
+        </li>
+        <li class="service" data-hover>
+          <span class="service__num">02</span>
+          <h3>Interior Design</h3>
+          <p>Restaurants, homes and workspaces shaped down to light, material, seating and atmosphere.</p>
+        </li>
+        <li class="service" data-hover>
+          <span class="service__num">03</span>
+          <h3>Structural Design &amp; Consultancy</h3>
+          <p>Engineering that keeps every design buildable, safe and efficient.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Footer / contact -->
     <footer class="footer" id="contact">
       <p class="footer__kicker">Have a project in mind?</p>
-      <a href="mailto:hello@aangik.com" class="footer__cta" data-hover>
+      <a class="footer__cta" data-hover data-wa target="_blank" rel="noopener">
         <span data-split>Let's talk</span>
       </a>
+      <div class="footer__grid">
+        <div>
+          <span class="footer__label">Call / WhatsApp</span>
+          <a data-tel data-hover></a>
+        </div>
+        <div>
+          <span class="footer__label">Email</span>
+          <a data-mail data-hover></a>
+        </div>
+        <div>
+          <span class="footer__label">Office</span>
+          <p data-address></p>
+        </div>
+      </div>
       <div class="footer__row">
-        <span>© 2026 Aangik Studio</span>
-        <span>Instagram — LinkedIn — Are.na</span>
+        <span>© <span data-year></span> Aangik Architects &amp; Engineers</span>
+        <span>Architecture &amp; Interiors</span>
         <a href="#top" data-hover>Back to top ↑</a>
       </div>
     </footer>
   </main>
 
-  <!-- 6. Project detail overlay (FLIP target) -->
+  <!-- Project detail overlay (content rendered by main.js) -->
   <article class="detail" aria-hidden="true" data-lenis-prevent>
     <button class="detail__close" data-hover>Close ✕</button>
-    <div class="detail__media"><img alt="" /></div>
-    <div class="detail__body">
-      <div class="detail__meta"><span class="detail__num"></span><span class="detail__cat"></span></div>
-      <h2 class="detail__title"></h2>
-      <p class="detail__text"></p>
-      <button class="detail__next" data-hover>Next project →</button>
-    </div>
+    <div class="detail__inner"></div>
   </article>
+
+  <!-- Image lightbox -->
+  <div class="lightbox" aria-hidden="true">
+    <img class="lightbox__img" alt="" />
+    <button class="lightbox__btn lightbox__prev" data-hover aria-label="Previous image">←</button>
+    <button class="lightbox__btn lightbox__next" data-hover aria-label="Next image">→</button>
+    <button class="lightbox__close" data-hover>Close ✕</button>
+    <span class="lightbox__count"></span>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
