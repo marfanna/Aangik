@@ -1,10 +1,12 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { projects, studio, imgPath } from './data.js'
+import { projects, studio, imgPath, imgSrcset } from './data.js'
 import { sizes } from './imageSizes.js'
 
 gsap.registerPlugin(ScrollTrigger)
+// Phones: don't recalculate every time the address bar shows/hides (stops scroll jumps)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -32,7 +34,7 @@ $('.work__list').innerHTML = projects.map((p, i) => {
   const [w, h] = size(p, p.cover)
   return `
   <a href="#work/${p.slug}" class="project ${h > w ? 'project--portrait' : ''}" data-i="${i}">
-    <div class="project__media" style="aspect-ratio:${w}/${h}"><img src="${imgPath(p, p.cover)}" alt="${p.title}" width="${w}" height="${h}" loading="lazy" /></div>
+    <div class="project__media" style="aspect-ratio:${w}/${h}"><img src="${imgPath(p, p.cover)}" srcset="${imgSrcset(p, p.cover, [w, h])}" sizes="(max-width: 800px) 100vw, 60vw" alt="${p.title}" width="${w}" height="${h}" loading="lazy" /></div>
     <div class="project__meta">
       <span class="project__num">${pad(i + 1)}</span>
       <h3>${p.title}</h3>
@@ -128,6 +130,8 @@ intro
   .to('.preloader__bar i', { scaleX: 1, duration: 2, ease: 'power3.inOut' }, 0)
   .to('.preloader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' })
   .to(heroChars, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.02, clearProps: 'transform' }, '-=0.55')
+  .fromTo('.hero__media', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' }, '<0.2')
+  .from('.hero__media img', { scale: 1.3, duration: 1.8, ease: 'expo.out' }, '<')
   .to('[data-fade]', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.12 }, '-=0.9')
   .add(() => {
     $('.preloader').style.display = 'none'
@@ -141,6 +145,10 @@ document.fonts.ready.then(() => {
   reduceMotion ? intro.progress(1) : intro.play()
 })
 
+gsap.to('.hero__media img', {
+  yPercent: 12, ease: 'none',
+  scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+})
 gsap.to('.hero__title', {
   yPercent: -18, ease: 'none',
   scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
@@ -298,7 +306,7 @@ function detailHTML(i) {
   const [cw, ch] = size(p, p.cover)
   return `
     <header class="d-hero">
-      <div class="d-hero__media"><img src="${imgPath(p, p.cover)}" alt="${p.title}" width="${cw}" height="${ch}" /></div>
+      <div class="d-hero__media"><img src="${imgPath(p, p.cover)}" srcset="${imgSrcset(p, p.cover, [cw, ch])}" sizes="100vw" alt="${p.title}" width="${cw}" height="${ch}" /></div>
       <div class="d-hero__caption">
         <span class="d-kicker">(${pad(i + 1)}) ${p.type} — ${p.location}</span>
         <h2 class="d-title">${p.title}</h2>
@@ -344,7 +352,7 @@ function detailHTML(i) {
         ${p.gallery.map((n, k) => {
           const [w, h] = size(p, n)
           return `<figure class="d-fig ${h > w ? 'd-fig--portrait' : ''}" data-k="${k}">
-            <div class="d-fig__inner"><img src="${imgPath(p, n)}" alt="${p.title} — image ${k + 1}" width="${w}" height="${h}" loading="lazy" /></div>
+            <div class="d-fig__inner"><img src="${imgPath(p, n)}" srcset="${imgSrcset(p, n, [w, h])}" sizes="(max-width: 800px) 100vw, ${h > w ? 50 : 100}vw" alt="${p.title} — image ${k + 1}" width="${w}" height="${h}" loading="lazy" /></div>
             <figcaption>${pad(k + 1)} / ${pad(p.gallery.length)}</figcaption>
           </figure>`
         }).join('')}
@@ -362,7 +370,7 @@ function detailHTML(i) {
     <button class="d-next" data-hover>
       <span class="d-next__label">Next project</span>
       <span class="d-next__title">${next.title}</span>
-      <span class="d-next__media"><img src="${imgPath(next, next.cover)}" alt="" loading="lazy" /></span>
+      <span class="d-next__media"><img src="${imgPath(next, next.cover)}" srcset="${imgSrcset(next, next.cover, size(next, next.cover))}" sizes="100vw" alt="" loading="lazy" /></span>
     </button>`
 }
 
@@ -505,6 +513,16 @@ $('.lightbox__prev').addEventListener('click', () => showLightbox(lbIndex - 1, -
 $('.lightbox__next').addEventListener('click', () => showLightbox(lbIndex + 1, 1))
 $('.lightbox__close').addEventListener('click', closeLightbox)
 lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox() })
+
+// Swipe left/right on phones
+let touchX = null
+lb.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX }, { passive: true })
+lb.addEventListener('touchend', (e) => {
+  if (touchX === null) return
+  const dx = e.changedTouches[0].clientX - touchX
+  touchX = null
+  if (Math.abs(dx) > 50) dx < 0 ? showLightbox(lbIndex + 1, 1) : showLightbox(lbIndex - 1, -1)
+})
 
 window.addEventListener('keydown', (e) => {
   if (lbIndex !== -1) {

@@ -125,3 +125,9 @@ export const projects = [
 ]
 
 export const imgPath = (p, n) => `/projects/${p.slug}/${n}.jpg`
+
+// Every image also has a 900px "-sm" version so phones download far less.
+export const imgSrcset = (p, n, [w, h]) => {
+  const s = Math.min(1, 900 / Math.max(w, h))
+  return `/projects/${p.slug}/${n}-sm.jpg ${Math.round(w * s)}w, ${imgPath(p, n)} ${w}w`
+}
