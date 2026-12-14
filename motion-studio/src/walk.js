@@ -2,6 +2,7 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { initMenu } from './menu.js'
 import { studio } from './data.js'
 import { walkthroughs } from './walkthroughs.js'
 import { walkCardHTML } from './video.js'
@@ -31,6 +32,7 @@ if (lenis) {
   gsap.ticker.add((t) => lenis.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)
 }
+initMenu(lenis)
 window.addEventListener('vmodal', (e) => (e.detail ? lenis?.stop() : lenis?.start()))
 
 /* split text into masked characters */

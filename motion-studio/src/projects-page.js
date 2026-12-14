@@ -3,6 +3,7 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { initMenu } from './menu.js'
 import { studio, projects, imgPath, imgSrcset } from './data.js'
 import { sizes } from './imageSizes.js'
 
@@ -32,6 +33,7 @@ if (lenis) {
   gsap.ticker.add((t) => lenis.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)
 }
+initMenu(lenis)
 
 /* split text into masked characters */
 function splitChars(el) {

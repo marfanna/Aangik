@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { studio } from './data.js'
+import { initMenu } from './menu.js'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -44,6 +45,7 @@ if (lenis) {
   gsap.ticker.add((t) => lenis.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)
 }
+initMenu(lenis)
 
 /* split text into masked characters (per-word masks, so words never break) */
 export function splitChars(el) {

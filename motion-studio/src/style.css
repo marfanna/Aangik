@@ -747,3 +747,6 @@ html.vmodal-open { overflow: hidden; }
 .visit__enquire { margin-top: 14px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .visit__enquire:hover { color: var(--accent); }
 .ct-done[hidden], .ct-error[hidden], .ct-form[hidden] { display: none; }
+
+/* inner-page menu: mark the page you're on */
+.menu__links a[aria-current] span { opacity: .4; }
