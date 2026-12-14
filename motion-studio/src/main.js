@@ -5,6 +5,47 @@ import { projects, studio, team, office, imgPath, imgSrcset } from './data.js'
 import { sizes } from './imageSizes.js'
 import { palettes } from './palettes.js'
 
+// Long-form project stories: one Markdown file per project in src/content/<slug>.md
+const storyFiles = import.meta.glob('./content/*.md', { query: '?raw', import: 'default', eager: true })
+function parseStory(md) {
+  const chapters = []
+  let cur = null
+  let buf = []
+  const flush = () => { if (cur && buf.length) { cur.paras.push(buf.join(' ')); buf = [] } }
+  md.split(/\r?\n/).forEach((line) => {
+    const t = line.trim()
+    if (t.startsWith('## ')) { flush(); cur = { title: t.slice(3), imgs: [], paras: [] }; chapters.push(cur) }
+    else if (!cur) return
+    else if (/^!\[[\d\s]+\]$/.test(t)) cur.imgs.push(...t.slice(2, -1).trim().split(/\s+/))
+    else if (!t) flush()
+    else buf.push(t)
+  })
+  flush()
+  return chapters
+}
+const stories = Object.fromEntries(Object.entries(storyFiles).map(([path, md]) => [path.split('/').pop().replace('.md', ''), parseStory(md)]))
+
+// 3D walkthrough player: shows a poster first, loads the real video only on click
+const videoHTML = (v, poster, title) => `
+  <div class="vplayer" data-video="${encodeURIComponent(JSON.stringify(v))}">
+    <img src="${poster}" alt="" loading="lazy" />
+    <button class="vplayer__play" aria-label="Play the ${title} walkthrough"><span>▶</span> Play walkthrough</button>
+  </div>`
+function playVideo(el) {
+  const v = JSON.parse(decodeURIComponent(el.dataset.video))
+  let html = ''
+  if (v.youtube) html = `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}?autoplay=1&rel=0" title="3D walkthrough" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+  else if (v.facebook) html = `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.facebook)}&show_text=false&autoplay=true" title="3D walkthrough" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+  else if (v.src) html = `<video src="${v.src}" controls autoplay playsinline></video>`
+  if (!html) return
+  el.innerHTML = html
+  el.classList.add('is-playing')
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.vplayer:not(.is-playing)')
+  if (el) playVideo(el)
+})
+
 gsap.registerPlugin(ScrollTrigger)
 // Phones: don't recalculate every time the address bar shows/hides (stops scroll jumps)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -66,6 +107,16 @@ $('.team__grid').innerHTML = team.map((m) => `
 const mapQ = encodeURIComponent(office.mapQuery)
 $('.visit__map iframe').src = `https://maps.google.com/maps?q=${mapQ}&z=17&output=embed`
 $$('[data-maplink]').forEach((a) => { a.href = office.mapLink || `https://www.google.com/maps/search/?api=1&query=${mapQ}` })
+
+const withVideo = projects.filter((p) => p.video)
+if (withVideo.length) {
+  $('.walks').hidden = false
+  $('.walks__grid').innerHTML = withVideo.map((p) => `
+    <article class="walk">
+      ${videoHTML(p.video, p.video.poster || imgPath(p, p.cover), p.title)}
+      <h3>${p.title}</h3><p>${p.type} — ${p.location}</p>
+    </article>`).join('')
+}
 
 /* ------------------------------------------------------------------ */
 /* Text splitting                                                      */
@@ -292,9 +343,9 @@ window.addEventListener('mousemove', (e) => {
   syncPreview()
 })
 document.addEventListener('mouseover', (e) => {
-  const view = e.target.closest('.project, .d-fig, .d-next')
+  const view = e.target.closest('.project, .d-fig, .d-chapter__img, .d-next, .vplayer:not(.is-playing)')
   const hover = e.target.closest('[data-hover], a, button')
-  const text = e.target.closest('.d-fig') ? 'Zoom' : e.target.closest('.d-next') ? 'Next' : 'View'
+  const text = e.target.closest('.d-fig, .d-chapter__img') ? 'Zoom' : e.target.closest('.d-next') ? 'Next' : e.target.closest('.vplayer') ? 'Play' : 'View'
   label.textContent = text
   cursor.classList.toggle('is-view', !!view)
   gsap.to(cursor, dot(view ? 90 : hover ? 44 : 12))
@@ -365,12 +416,37 @@ function detailHTML(i) {
       <div class="d-concept__text">${p.concept.map((c) => `<p>${c}</p>`).join('')}</div>
     </section>
 
+    ${p.video ? `
+    <section class="d-video">
+      <span class="d-label">(3D walkthrough)</span>
+      ${videoHTML(p.video, p.video.poster || imgPath(p, p.cover), p.title)}
+    </section>` : ''}
+
     ${p.highlights.length ? `
     <section class="d-highlights">
       <span class="d-label">(Design highlights)</span>
       <ol class="d-highlights__list">
         ${p.highlights.map((h, k) => `<li><span class="d-highlights__num">${pad(k + 1)}</span><p>${h}</p></li>`).join('')}
       </ol>
+    </section>` : ''}
+
+    ${stories[p.slug]?.length ? `
+    <section class="d-story">
+      <span class="d-label">(The story)</span>
+      ${stories[p.slug].map((c, k) => `
+        <div class="d-chapter ${k % 2 ? 'd-chapter--flip' : ''}">
+          <div class="d-chapter__media">
+            ${c.imgs.filter((n) => sizes[p.slug]?.[n]).map((n) => {
+              const [w, h] = size(p, n)
+              return `<figure class="d-chapter__img" data-n="${n}"><img src="${imgPath(p, n)}" srcset="${imgSrcset(p, n, [w, h])}" sizes="(max-width: 800px) 100vw, 55vw" alt="${p.captions[n] || p.title}" width="${w}" height="${h}" loading="lazy" /></figure>`
+            }).join('')}
+          </div>
+          <div class="d-chapter__text">
+            <span class="d-chapter__num">${pad(k + 1)} / ${pad(stories[p.slug].length)}</span>
+            <h3>${c.title}</h3>
+            ${c.paras.map((t) => `<p>${t}</p>`).join('')}
+          </div>
+        </div>`).join('')}
     </section>` : ''}
 
     ${p.program.length ? `
@@ -472,11 +548,20 @@ function animateDetail() {
       gsap.from('.d-chips li', { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.05, scrollTrigger: st('.d-materials') })
       gsap.from('.d-swatch i', { scaleY: 0, transformOrigin: 'bottom', duration: 0.9, ease: 'expo.out', stagger: 0.06, scrollTrigger: st('.d-palette') })
     }
+    $$('.d-chapter', inner).forEach((ch) => {
+      $$('.d-chapter__img', ch).forEach((f) => {
+        gsap.fromTo(f, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: st(f, { start: 'top 88%' }) })
+        gsap.fromTo($('img', f), { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: st(f, { start: 'top bottom', end: 'bottom top', scrub: true }) })
+      })
+      gsap.from($$('.d-chapter__text > *', ch), { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1, scrollTrigger: st(ch, { start: 'top 75%' }) })
+    })
+    if ($('.d-video', inner)) gsap.fromTo('.d-video .vplayer', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: st('.d-video') })
     if ($('.d-quote', inner)) gsap.from('.d-quote > *', { y: 40, autoAlpha: 0, duration: 1, stagger: 0.15, scrollTrigger: st('.d-quote') })
     gsap.from('.d-credits .d-row, .d-cta', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, scrollTrigger: st('.d-credits') })
   }, inner)
 
   $$('.d-fig', inner).forEach((fig) => fig.addEventListener('click', () => openLightbox(+fig.dataset.k)))
+  $$('.d-chapter__img', inner).forEach((f) => f.addEventListener('click', () => openLightbox(projects[current].gallery.indexOf(f.dataset.n))))
   $('.d-next', inner).addEventListener('click', nextProject)
 }
 

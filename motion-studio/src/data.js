@@ -24,7 +24,7 @@ export const office = {
 export const team = [
   { name: 'Ar. Noor Mohammad', role: 'Architect', photo: null },
   { name: 'Engr. Shafiqul Islam', role: 'Structural Design & Consultant', photo: null },
-  { name: 'Mehedi Hasan', role: '', photo: null },
+  { name: 'Mehedi Hasan', role: 'Interior Designer', photo: null },
 ]
 
 export const projects = [
@@ -156,6 +156,12 @@ export const imgSrcset = (p, n, [w, h]) => {
 //   plans:       ['/projects/<slug>/plan-ground.jpg', ...]  floor plans / drawings
 //   testimonial: { quote: '...', by: 'Client name' }
 //   moreFacts:   [['Floors', 'G+4'], ['Built-up area', '...']]  extra rows for the facts table
+//   video:       3D walkthrough, one of:
+//                { youtube: 'VIDEO_ID' }                       (from youtube.com/watch?v=VIDEO_ID)
+//                { facebook: 'https://www.facebook.com/.../videos/123' }
+//                { src: '/videos/walkthrough.mp4' }            (file in public/videos/)
+//                Optional: poster: '/projects/<slug>/01.jpg'  (defaults to the cover)
+// Long story chapters live in src/content/<slug>.md (see src/content/README.md).
 // ------------------------------------------------------------------
 const details = {
   'shaymoli-residence': {
@@ -234,4 +240,4 @@ const details = {
   },
 }
 
-projects.forEach((p) => Object.assign(p, { captions: {}, highlights: [], materials: [], plans: [], testimonial: null, moreFacts: [] }, details[p.slug]))
+projects.forEach((p) => Object.assign(p, { captions: {}, highlights: [], materials: [], plans: [], testimonial: null, moreFacts: [], video: null }, details[p.slug]))
