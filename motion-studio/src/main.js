@@ -1,8 +1,9 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { projects, studio, imgPath, imgSrcset } from './data.js'
+import { projects, studio, team, office, imgPath, imgSrcset } from './data.js'
 import { sizes } from './imageSizes.js'
+import { palettes } from './palettes.js'
 
 gsap.registerPlugin(ScrollTrigger)
 // Phones: don't recalculate every time the address bar shows/hides (stops scroll jumps)
@@ -48,6 +49,23 @@ $('.index__list').innerHTML = projects.map((p, i) => `
   <li class="index__row" data-i="${i}" data-hover>
     <span>${pad(i + 1)}</span><h3>${p.title}</h3><span>${p.location}</span><span>${p.year ?? '—'}</span>
   </li>`).join('')
+
+/* ------------------------------------------------------------------ */
+/* Team + office map                                                   */
+/* ------------------------------------------------------------------ */
+const initials = (name) => name.replace(/^(Ar|Engr|Dr|Mr|Ms|Mrs)\.\s*/i, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+$('.team__grid').innerHTML = team.map((m) => `
+  <article class="member">
+    <div class="member__photo">
+      ${m.photo ? `<img src="${m.photo}" alt="${m.name}" loading="lazy" />` : `<span class="member__initials" aria-hidden="true">${initials(m.name)}</span>`}
+    </div>
+    <h3 class="member__name">${m.name}</h3>
+    ${m.role ? `<p class="member__role">${m.role}</p>` : ''}
+  </article>`).join('')
+
+const mapQ = encodeURIComponent(office.mapQuery)
+$('.visit__map iframe').src = `https://maps.google.com/maps?q=${mapQ}&z=17&output=embed`
+$$('[data-maplink]').forEach((a) => { a.href = office.mapLink || `https://www.google.com/maps/search/?api=1&query=${mapQ}` })
 
 /* ------------------------------------------------------------------ */
 /* Text splitting                                                      */
@@ -188,6 +206,19 @@ $$('.project').forEach((proj) => {
   proj.addEventListener('click', (e) => { e.preventDefault(); openDetail(+proj.dataset.i, media) })
 })
 
+gsap.from('.member', {
+  y: 60, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.12,
+  scrollTrigger: { trigger: '.team__grid', start: 'top 85%' },
+})
+gsap.fromTo('.visit__map', { clipPath: 'inset(0% 0% 100% 0%)' }, {
+  clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut',
+  scrollTrigger: { trigger: '.visit__grid', start: 'top 80%' },
+})
+gsap.from('.visit__info > *', {
+  y: 24, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06,
+  scrollTrigger: { trigger: '.visit__grid', start: 'top 80%' },
+})
+
 gsap.from('.service', {
   y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1,
   scrollTrigger: { trigger: '.services__list', start: 'top 85%' },
@@ -316,7 +347,7 @@ function detailHTML(i) {
     <section class="d-intro">
       <p class="d-summary">${p.summary}</p>
       <dl class="d-facts">
-        ${p.facts.map(([k, v]) => `<div class="d-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+        ${[...p.facts, ...p.moreFacts].map(([k, v]) => `<div class="d-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
       </dl>
     </section>
 
@@ -334,6 +365,14 @@ function detailHTML(i) {
       <div class="d-concept__text">${p.concept.map((c) => `<p>${c}</p>`).join('')}</div>
     </section>
 
+    ${p.highlights.length ? `
+    <section class="d-highlights">
+      <span class="d-label">(Design highlights)</span>
+      <ol class="d-highlights__list">
+        ${p.highlights.map((h, k) => `<li><span class="d-highlights__num">${pad(k + 1)}</span><p>${h}</p></li>`).join('')}
+      </ol>
+    </section>` : ''}
+
     ${p.program.length ? `
     <section class="d-program">
       <span class="d-label">(Layout)</span>
@@ -346,18 +385,42 @@ function detailHTML(i) {
       </div>
     </section>` : ''}
 
+    ${p.materials.length || palettes[p.slug] ? `
+    <section class="d-materials">
+      <span class="d-label">(Materials &amp; palette)</span>
+      <div>
+        <ul class="d-chips">${p.materials.map((m) => `<li>${m}</li>`).join('')}</ul>
+        ${palettes[p.slug] ? `<div class="d-palette">${palettes[p.slug].map((c) => `<span class="d-swatch" style="--c:${c}"><i></i><em>${c.toUpperCase()}</em></span>`).join('')}</div>` : ''}
+      </div>
+    </section>` : ''}
+
     <section class="d-gallery">
       <span class="d-label">(Gallery — ${pad(p.gallery.length)} images)</span>
       <div class="d-gallery__grid">
         ${p.gallery.map((n, k) => {
           const [w, h] = size(p, n)
-          return `<figure class="d-fig ${h > w ? 'd-fig--portrait' : ''}" data-k="${k}">
-            <div class="d-fig__inner"><img src="${imgPath(p, n)}" srcset="${imgSrcset(p, n, [w, h])}" sizes="(max-width: 800px) 100vw, ${h > w ? 50 : 100}vw" alt="${p.title} — image ${k + 1}" width="${w}" height="${h}" loading="lazy" /></div>
-            <figcaption>${pad(k + 1)} / ${pad(p.gallery.length)}</figcaption>
+          // Tall photos sit two per row; an odd one out is centred so no half-row is left empty
+          const portraits = p.gallery.filter((g) => isPortrait(p, g))
+          const solo = h > w && portraits.length % 2 === 1 && n === portraits[portraits.length - 1]
+          return `<figure class="d-fig ${h > w ? 'd-fig--portrait' : ''} ${solo ? 'd-fig--solo' : ''}" data-k="${k}">
+            <div class="d-fig__inner"><img src="${imgPath(p, n)}" srcset="${imgSrcset(p, n, [w, h])}" sizes="(max-width: 800px) 100vw, ${h > w ? 50 : 100}vw" alt="${p.captions[n] || `${p.title} — image ${k + 1}`}" width="${w}" height="${h}" loading="lazy" /></div>
+            <figcaption><span>${pad(k + 1)} / ${pad(p.gallery.length)}</span>${p.captions[n] ? ` ${p.captions[n]}` : ''}</figcaption>
           </figure>`
         }).join('')}
       </div>
     </section>
+
+    ${p.plans.length ? `
+    <section class="d-plans">
+      <span class="d-label">(Drawings)</span>
+      <div class="d-plans__grid">${p.plans.map((src) => `<img src="${src}" alt="${p.title} drawing" loading="lazy" />`).join('')}</div>
+    </section>` : ''}
+
+    ${p.testimonial ? `
+    <section class="d-quote">
+      <blockquote>“${p.testimonial.quote}”</blockquote>
+      <cite>— ${p.testimonial.by}</cite>
+    </section>` : ''}
 
     <section class="d-credits">
       <span class="d-label">(Credits)</span>
@@ -404,6 +467,12 @@ function animateDetail() {
       gsap.fromTo($('img', fig), { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: st(fig, { start: 'top bottom', end: 'bottom top', scrub: true }) })
     })
 
+    if ($('.d-highlights', inner)) gsap.from('.d-highlights li', { y: 40, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, scrollTrigger: st('.d-highlights') })
+    if ($('.d-materials', inner)) {
+      gsap.from('.d-chips li', { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.05, scrollTrigger: st('.d-materials') })
+      gsap.from('.d-swatch i', { scaleY: 0, transformOrigin: 'bottom', duration: 0.9, ease: 'expo.out', stagger: 0.06, scrollTrigger: st('.d-palette') })
+    }
+    if ($('.d-quote', inner)) gsap.from('.d-quote > *', { y: 40, autoAlpha: 0, duration: 1, stagger: 0.15, scrollTrigger: st('.d-quote') })
     gsap.from('.d-credits .d-row, .d-cta', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, scrollTrigger: st('.d-credits') })
   }, inner)
 
@@ -494,7 +563,8 @@ function showLightbox(k, dir = 0) {
     .add(() => {
       lbImg.src = imgPath(p, p.gallery[lbIndex])
       lbImg.alt = `${p.title} — image ${lbIndex + 1}`
-      $('.lightbox__count').textContent = `${pad(lbIndex + 1)} / ${pad(p.gallery.length)}`
+      const cap = p.captions[p.gallery[lbIndex]]
+      $('.lightbox__count').textContent = `${pad(lbIndex + 1)} / ${pad(p.gallery.length)}${cap ? ` — ${cap}` : ''}`
     })
     .fromTo(lbImg, { autoAlpha: 0, x: 40 * dir, scale: dir ? 1 : 0.94 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.5, ease: 'power3.out' })
 }

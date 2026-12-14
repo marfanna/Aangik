@@ -9,6 +9,24 @@ export const studio = {
   address: 'Block-B, Main Road, Masjid Market (2nd Floor), Shahjalal Uposhahar, Sylhet',
 }
 
+// Office map — search query used for the embedded Google Map and the "Open in Maps" link.
+// For an exact pin: in Google Maps click Share → copy link, and paste it as `mapLink`.
+export const office = {
+  // Exact pin: Masjid Market by Baytul Mamur Jame Masjid, Shahjalal Upashahar Main Rd
+  // (Google plus code VVQQ+FF Sylhet). Coordinates beat a text search, which picked a
+  // different "Masjid Market" in Amberkhana.
+  mapQuery: '24.8886875,91.8886875',
+  mapLink: null,
+}
+
+// Team — add people here. Photos: put files in /public/team/ and set photo: '/team/name.jpg'
+// (portrait, roughly 4:5). Without a photo, the card shows the person's initials.
+export const team = [
+  { name: 'Ar. Noor Mohammad', role: 'Architect', photo: null },
+  { name: 'Engr. Shafiqul Islam', role: 'Structural Design & Consultant', photo: null },
+  { name: 'Mehedi Hasan', role: '', photo: null },
+]
+
 export const projects = [
   {
     slug: 'shaymoli-residence',
@@ -131,3 +149,89 @@ export const imgSrcset = (p, n, [w, h]) => {
   const s = Math.min(1, 900 / Math.max(w, h))
   return `/projects/${p.slug}/${n}-sm.jpg ${Math.round(w * s)}w, ${imgPath(p, n)} ${w}w`
 }
+
+// ------------------------------------------------------------------
+// Extra project detail: photo captions, design highlights, materials.
+// Written from what the renders show. Optional fields, hidden when empty:
+//   plans:       ['/projects/<slug>/plan-ground.jpg', ...]  floor plans / drawings
+//   testimonial: { quote: '...', by: 'Client name' }
+//   moreFacts:   [['Floors', 'G+4'], ['Built-up area', '...']]  extra rows for the facts table
+// ------------------------------------------------------------------
+const details = {
+  'shaymoli-residence': {
+    captions: {
+      '01': 'Street elevation by day',
+      '02': 'Corner view at dusk',
+      '03': 'Front elevation with covered car parking',
+      '04': 'Side view — perforated brick screen wall',
+    },
+    highlights: [
+      'Perforated brick (jali) screens shade the side wall while letting light and air pass through',
+      'Red exposed brick framed by white plaster bands at every floor',
+      'Balconies on every level, softened with hanging greenery',
+      'Covered car parking on the ground floor beneath a terrace',
+      'Landscaped front garden behind a low boundary fence',
+    ],
+    materials: ['Exposed red brick', 'Perforated brick screens', 'White plaster', 'Metal railings', 'Glazing', 'Planters & greenery'],
+  },
+  'chattak-duplex': {
+    captions: {
+      '01': 'Presentation model',
+      '02': 'Corner view — circular window and name wall',
+      '03': 'Long side wall with stacked balconies',
+      '04': 'Front elevation on the 12.5-foot frontage',
+      '05': 'Presentation model, front',
+    },
+    highlights: [
+      'A full-height concrete frame and rooftop pergola give the narrow front a bold, vertical presence',
+      'A large circular window on the long side wall draws daylight into the plan',
+      'Vertical green screen alongside the entrance and stair',
+      'White balcony boxes with glass railings set against exposed brick',
+      'Planted rooftop terrace under the pergola',
+    ],
+    materials: ['Exposed brick', 'Concrete panels', 'White plaster', 'Glass balustrades', 'Timber entrance door', 'Vertical planting'],
+  },
+  'falaq-restaurant': {
+    captions: {
+      '01': 'Main dining hall',
+      '02': 'Entrance lounge with stone feature wall',
+      '03': 'Lounge and reception',
+      '04': 'Booth seating with menu boards',
+      '05': 'Reception counter',
+      '06': 'Dining along the window wall',
+      '07': 'Booths around a timber column and ring light',
+      '08': 'Entrance corridor with sculpted, lit arches',
+      '09': 'Glass-fronted waiting area with logo wall',
+      '10': 'Room for events and gatherings',
+      '11': 'Moss-wall dining',
+      '12': 'Long banquette beside the timber wall',
+      '13': 'Reception and stone feature wall',
+    },
+    highlights: [
+      'A sculpted entrance corridor of layered, glowing arches',
+      'Halo ring lights with hanging greenery float over the dining hall',
+      'Moss domes set into natural stone walls along the banquettes',
+      'Entrance lounge with a stone feature wall, circular artwork and bonsai',
+      'A separate room for events and gatherings',
+      'Window-side tables looking out onto greenery',
+    ],
+    materials: ['Timber slats', 'Natural stone', 'Moss walls', 'Green stone tabletops', 'Green & peach upholstery', 'Dark ceiling with ring lights'],
+  },
+  'dakshin-residence': {
+    captions: {
+      '01': 'Corner view — columned porch and terraces',
+      '02': 'Front elevation and entrance steps',
+      '03': 'Side elevation with double-height portico',
+    },
+    highlights: [
+      'Symmetrical classical facade with a columned entrance porch',
+      'Balustraded terraces wrap the upper floor and roofline',
+      'Tall arched windows with decorative fanlights',
+      'Double-height portico framed by paired columns',
+      'Wide entrance steps leading to a stone-paved lawn path',
+    ],
+    materials: ['White plaster & mouldings', 'Classical columns', 'Balustrades', 'Arched glazing', 'Timber double doors', 'Stone paving & lawn'],
+  },
+}
+
+projects.forEach((p) => Object.assign(p, { captions: {}, highlights: [], materials: [], plans: [], testimonial: null, moreFacts: [] }, details[p.slug]))
