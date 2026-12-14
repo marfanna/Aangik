@@ -373,7 +373,7 @@ const menuBtn = $('.nav__menu')
 const menuTl = gsap.timeline({ paused: true })
   .set('.menu', { visibility: 'visible' })
   .to('.menu', { clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'expo.inOut' })
-  .from('.menu__links span', { yPercent: 115, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, '-=0.45')
+  .fromTo('.menu__links span', { yPercent: 115, y: 0 }, { yPercent: 0, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, '-=0.45')
   .from('.menu__foot', { autoAlpha: 0, y: 20, duration: 0.6 }, '-=0.6')
 
 function toggleMenu() {

@@ -7,7 +7,7 @@ export const studio = {
   phoneRaw: '8801670411906',
   phone2: '+880 1670-584838', // second office number
   phone2Raw: '8801670584838',
-  whatsappRaw: '8801670584838', // number the WhatsApp buttons and contact form open
+  whatsappRaw: '8801670411906', // number the WhatsApp buttons and contact form open
   email: 'aangik.arc@gmail.com',
   address: 'Block-B, Main Road, Masjid Market (2nd Floor), Shahjalal Uposhahar, Sylhet',
   // TO FILL: office hours, e.g. 'Sat – Thu, 10am – 7pm'. Hidden while null.
