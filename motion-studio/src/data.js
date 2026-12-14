@@ -5,6 +5,8 @@ export const studio = {
   name: 'Aangik Architects & Engineers',
   phone: '+880 1670-584838',
   phoneRaw: '8801670584838',
+  phone2: '+880 1670-411906', // second office number (Ar. Noor Mohammad)
+  phone2Raw: '8801670411906',
   email: 'aangik.arc@gmail.com',
   address: 'Block-B, Main Road, Masjid Market (2nd Floor), Shahjalal Uposhahar, Sylhet',
 }
@@ -26,7 +28,7 @@ export const team = [
   {
     group: 'Principals',
     members: [
-      { name: 'Ar. Noor Mohammad', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', phone: '+880 1670-411906', photo: null },
+      { name: 'Ar. Noor Mohammad', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', photo: null },
       { name: 'Ar. Mehedi Hasan', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', photo: null },
     ],
   },

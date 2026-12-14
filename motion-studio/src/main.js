@@ -61,11 +61,12 @@ const waLink = `https://wa.me/${studio.phoneRaw}`
 /* Contact details                                                     */
 /* ------------------------------------------------------------------ */
 $$('[data-tel]').forEach((a) => { a.href = `tel:+${studio.phoneRaw}`; a.textContent = studio.phone })
+$$('[data-tel2]').forEach((a) => { a.href = `tel:+${studio.phone2Raw}`; a.textContent = studio.phone2 })
 $$('[data-mail]').forEach((a) => { a.href = `mailto:${studio.email}`; a.textContent = studio.email })
 $$('[data-wa]').forEach((a) => { a.href = waLink })
 $$('[data-address]').forEach((el) => { el.textContent = studio.address })
 $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear() })
-$$('[data-contact-line]').forEach((el) => { el.textContent = `${studio.phone} — ${studio.email} — Sylhet, Bangladesh` })
+$$('[data-contact-line]').forEach((el) => { el.textContent = `${studio.phone} — ${studio.phone2} — ${studio.email} — Sylhet, Bangladesh` })
 
 /* ------------------------------------------------------------------ */
 /* Render work grid + index                                            */
@@ -305,7 +306,7 @@ let pointer = { x: -1, y: -1 }
 function hidePreview() {
   if (previewRow === -1) return
   previewRow = -1
-  gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.35, ease: 'power3.in', overwrite: true })
+  gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.35, ease: 'power3.in', overwrite: 'auto' })
 }
 function syncPreview() {
   if (!finePointer || current !== -1 || pointer.x < 0) return hidePreview()
@@ -315,7 +316,7 @@ function syncPreview() {
   if (i === previewRow) return
   previewRow = i
   previewImg.src = imgPath(projects[i], projects[i].cover)
-  gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power3.out', overwrite: true })
+  gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power3.out', overwrite: 'auto' })
 }
 lenis ? lenis.on('scroll', syncPreview) : window.addEventListener('scroll', syncPreview, { passive: true })
 document.addEventListener('mouseleave', hidePreview)
@@ -345,8 +346,11 @@ const dot = (s) => ({ width: s, height: s, marginLeft: -s / 2, marginTop: -s / 2
 
 window.addEventListener('mousemove', (e) => {
   cX(e.clientX); cY(e.clientY)
-  pX(e.clientX); pY(e.clientY)
-  pR(gsap.utils.clamp(-12, 12, (e.clientX - lastX) * 0.6))
+  // Preview sits in the empty band between the location and year columns
+  // (never over a title); it only follows the pointer vertically.
+  pX(innerWidth * 0.76)
+  pY(gsap.utils.clamp(190, innerHeight - 190, e.clientY))
+  pR(gsap.utils.clamp(-4, 4, (e.clientX - lastX) * 0.3))
   lastX = e.clientX
   pointer = { x: e.clientX, y: e.clientY }
   syncPreview()
