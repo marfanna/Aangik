@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Aangik Architects &amp; Engineers</title>
+  <meta name="description" content="Start a project with Aangik Architects & Engineers, Sylhet. Call, WhatsApp or send us your plot and project details." />
+  <meta property="og:title" content="Contact — Aangik Architects & Engineers" />
+  <meta property="og:image" content="/projects/falaq-restaurant/01.jpg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="page-walk page-contact">
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+
+  <header class="nav">
+    <a href="/" class="nav__logo" data-hover aria-label="Aangik Architects &amp; Engineers — home"><img class="nav__mark" src="/logo-white.png" alt="" width="87" height="120" /><span>Aangik<sup>®</sup></span></a>
+    <span class="nav__clock" aria-hidden="true"></span>
+    <a href="/" class="nav__menu" data-hover>← Home</a>
+  </header>
+
+  <main>
+    <section class="wpage-hero">
+      <span class="wpage-hero__tag">(Contact) Start a project</span>
+      <h1 class="wpage-hero__title" data-split>Let's talk</h1>
+      <p class="wpage-hero__intro">
+        Tell us about your plot, home or space. The more we know, the better our first conversation will be.
+      </p>
+    </section>
+
+    <section class="ct">
+      <!-- Enquiry form -->
+      <form class="ct-form" novalidate>
+        <div class="ct-field ct-field--half">
+          <label for="f-name">Your name *</label>
+          <input id="f-name" name="name" autocomplete="name" required />
+        </div>
+        <div class="ct-field ct-field--half">
+          <label for="f-phone">Phone / WhatsApp *</label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" required />
+        </div>
+        <div class="ct-field">
+          <label for="f-email">Email <em>(optional)</em></label>
+          <input id="f-email" name="email" type="email" autocomplete="email" />
+        </div>
+
+        <fieldset class="ct-field">
+          <legend>What are you planning?</legend>
+          <div class="ct-chips">
+            <label><input type="radio" name="type" value="Residential home" /><span>Home</span></label>
+            <label><input type="radio" name="type" value="Duplex / villa" /><span>Duplex / villa</span></label>
+            <label><input type="radio" name="type" value="Apartment building" /><span>Apartment building</span></label>
+            <label><input type="radio" name="type" value="Commercial building" /><span>Commercial</span></label>
+            <label><input type="radio" name="type" value="Interior design" /><span>Interior</span></label>
+            <label><input type="radio" name="type" value="3D render / walkthrough" /><span>3D / walkthrough only</span></label>
+            <label><input type="radio" name="type" value="Other" /><span>Other</span></label>
+          </div>
+        </fieldset>
+
+        <div class="ct-field ct-field--half">
+          <label for="f-location">Project location</label>
+          <input id="f-location" name="location" placeholder="e.g. Uposhahar, Sylhet" />
+        </div>
+        <div class="ct-field ct-field--half">
+          <label for="f-size">Plot / floor size</label>
+          <input id="f-size" name="size" placeholder="e.g. 5 katha, or 1,800 sq ft" />
+        </div>
+        <div class="ct-field ct-field--half">
+          <label for="f-stage">Where are you now?</label>
+          <select id="f-stage" name="stage">
+            <option value="">Choose one</option>
+            <option>Just an idea</option>
+            <option>Land bought, need design</option>
+            <option>Have a design, need drawings / structure</option>
+            <option>Construction has started</option>
+          </select>
+        </div>
+        <div class="ct-field ct-field--half">
+          <label for="f-budget">Approx. budget</label>
+          <select id="f-budget" name="budget">
+            <option value="">Not sure yet</option>
+            <option>Under ৳25 lakh</option>
+            <option>৳25 lakh – ৳1 crore</option>
+            <option>৳1 – 3 crore</option>
+            <option>Above ৳3 crore</option>
+          </select>
+        </div>
+        <div class="ct-field">
+          <label for="f-msg">Anything else?</label>
+          <textarea id="f-msg" name="message" rows="4" placeholder="Number of floors, rooms, family size, deadline…"></textarea>
+        </div>
+        <!-- spam trap: real people never see or fill this -->
+        <input class="ct-trap" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="ct-actions">
+          <button type="submit" class="ct-send" data-hover><span class="ct-send__label">Send on WhatsApp</span> <i>→</i></button>
+          <button type="button" class="ct-mail" data-hover>or send by email</button>
+        </div>
+        <p class="ct-error" role="alert" hidden></p>
+      </form>
+
+      <div class="ct-done" hidden>
+        <p class="ct-done__title">Thank you!</p>
+        <p class="ct-done__text"></p>
+        <button type="button" class="ct-mail ct-again" data-hover>Send another enquiry</button>
+      </div>
+
+      <!-- Direct contact -->
+      <aside class="ct-info">
+        <span class="footer__label">Call / WhatsApp</span>
+        <a class="visit__line" data-tel data-hover></a>
+        <a class="visit__line" data-tel2 data-hover></a>
+        <span class="footer__label">Email</span>
+        <a class="visit__line" data-mail data-hover></a>
+        <span class="footer__label">Office</span>
+        <p class="ct-address" data-address></p>
+        <div data-hours-wrap>
+          <span class="footer__label">Office hours</span>
+          <p class="visit__line" data-hours></p>
+        </div>
+        <div data-socials-wrap>
+          <span class="footer__label">Follow</span>
+          <div class="ct-socials" data-socials></div>
+        </div>
+        <div class="ct-map">
+          <iframe title="Aangik office on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+        <a class="visit__btn" data-maplink target="_blank" rel="noopener" data-hover>Get directions ↗</a>
+      </aside>
+    </section>
+
+    <footer class="footer footer--slim footer--bare">
+      <div class="footer__row">
+        <span>© <span data-year></span> Aangik Architects &amp; Engineers</span>
+        <a href="/about.html" data-hover>About us</a>
+        <a href="/projects.html" data-hover>Projects →</a>
+      </div>
+    </footer>
+  </main>
+
+  <a class="wa-fab" data-wa target="_blank" rel="noopener" aria-label="Chat with Aangik on WhatsApp">WhatsApp us</a>
+
+  <script type="module" src="/src/contact-page.js"></script>
+</body>
+</html>

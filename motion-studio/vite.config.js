@@ -4,13 +4,15 @@ import { defineConfig } from 'vite'
 
 const root = dirname(fileURLToPath(import.meta.url))
 
-// Two pages: the main site and the 3D walkthroughs page
+// Pages: home, all projects, walkthroughs, about, contact
 export default defineConfig({
   build: {
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),
         projects: resolve(root, 'projects.html'),
+        about: resolve(root, 'about.html'),
+        contact: resolve(root, 'contact.html'),
         walkthroughs: resolve(root, 'walkthroughs.html'),
       },
     },

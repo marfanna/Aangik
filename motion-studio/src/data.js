@@ -9,6 +9,13 @@ export const studio = {
   phone2Raw: '8801670411906',
   email: 'aangik.arc@gmail.com',
   address: 'Block-B, Main Road, Masjid Market (2nd Floor), Shahjalal Uposhahar, Sylhet',
+  // TO FILL: office hours, e.g. 'Sat – Thu, 10am – 7pm'. Hidden while null.
+  hours: null,
+  // TO FILL: paste full links. Each one is hidden while null.
+  socials: { facebook: null, youtube: null, instagram: null, linkedin: null },
+  // Contact form email delivery (optional). Get a free key at https://web3forms.com with
+  // aangik.arc@gmail.com and paste it here. Without a key the form sends via WhatsApp only.
+  web3formsKey: null,
 }
 
 // Office map — search query used for the embedded Google Map and the "Open in Maps" link.
@@ -260,3 +267,38 @@ const details = {
 }
 
 projects.forEach((p) => Object.assign(p, { captions: {}, highlights: [], materials: [], plans: [], testimonial: null, moreFacts: [], video: null }, details[p.slug]))
+
+// ---------------------------------------------------------------------------
+// About page (/about.html). Edit freely — every line here appears on the page.
+// ---------------------------------------------------------------------------
+export const about = {
+  // TO FILL: year the studio started, e.g. 2018. Shows "Since 2018" and a years-in-practice number. Hidden while null.
+  founded: null,
+  lead: 'Architects and engineers under one roof, designing homes, restaurants and buildings across Sylhet and beyond.',
+  // TO FILL: replace these paragraphs with your own story (Bangla is fine — send it and it can be translated).
+  story: [
+    'Aangik is an architecture and engineering practice based in Shahjalal Uposhahar, Sylhet. Our architects and civil engineers work side by side, so every design is checked for structure, cost and buildability from the very first sketch.',
+    'We work on family homes, duplexes, apartment buildings, restaurants and interiors — often on tight urban plots, where every foot has to work hard. A 12.5-foot-wide house in Chattak and a 120-seat restaurant in Moulvibazar are both part of the same idea: careful design makes difficult sites generous.',
+  ],
+  // Numbers row. `value` is shown big, `label` underneath.
+  stats: [
+    { value: '50+', label: 'Projects designed' },
+    { value: 'A+E', label: 'Architects and civil engineers in one team' },
+    { value: '3', label: 'Districts so far — Sylhet, Sunamganj, Moulvibazar' },
+  ],
+  approach: [
+    { title: 'Climate first', text: 'Sylhet is hot, humid and very wet. We plan for shade, deep overhangs, cross-ventilation and heavy monsoon rain before we think about style.' },
+    { title: 'Every foot counts', text: 'Narrow plots and tight budgets are normal here. We plan space carefully so small sites feel open and nothing is wasted.' },
+    { title: 'Engineers in the room', text: 'Structure is designed together with the architecture, not added later — fewer surprises on site, and safer buildings.' },
+    { title: 'See it before it is built', text: 'Detailed 3D views and walkthrough videos let you walk through your home or restaurant before construction starts.' },
+  ],
+  // TO CONFIRM: adjust the steps to match how you really work.
+  process: [
+    { title: 'First meeting', text: 'We listen: your family or business, the plot, the budget and the timeline.' },
+    { title: 'Site visit & survey', text: 'We study the plot — size, roads, sun, neighbours and local building rules.' },
+    { title: 'Concept design', text: 'Layout options and massing, refined with you until the plan feels right.' },
+    { title: '3D & walkthrough', text: 'Realistic 3D renders and walkthrough videos of the exterior and interiors.' },
+    { title: 'Drawings', text: 'Architectural, structural and approval drawings, ready for the authority and the builder.' },
+    { title: 'During construction', text: 'We stay available to answer site questions and keep the building true to the design.' },
+  ],
+}
