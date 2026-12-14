@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Walkthroughs — Aangik Architects &amp; Engineers</title>
+  <meta name="description" content="3D walkthrough videos of homes, buildings and interiors designed by Aangik Architects & Engineers, Sylhet." />
+  <meta property="og:title" content="3D Walkthroughs — Aangik Architects & Engineers" />
+  <meta property="og:image" content="/projects/falaq-restaurant/01.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="page-walk">
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">Play</span></div>
+
+  <header class="nav">
+    <a href="/" class="nav__logo" data-hover>Aangik<sup>®</sup></a>
+    <span class="nav__clock" aria-hidden="true"></span>
+    <a href="/" class="nav__menu" data-hover>← Home</a>
+  </header>
+
+  <main>
+    <section class="wpage-hero">
+      <span class="wpage-hero__tag">(3D) Walkthroughs</span>
+      <h1 class="wpage-hero__title" data-split>Step inside</h1>
+      <p class="wpage-hero__intro">
+        Walk through our homes, buildings and interiors before a single brick is laid.
+        <span class="wpage-count"></span>
+      </p>
+    </section>
+
+    <section class="wpage-list">
+      <div class="wfilters" role="tablist" aria-label="Filter walkthroughs"></div>
+      <div class="wgrid"></div>
+      <div class="wempty" hidden>
+        <p>Walkthrough videos are coming soon.</p>
+        <a href="/projects.html" class="visit__btn" data-hover>See our projects →</a>
+      </div>
+    </section>
+
+    <footer class="footer footer--slim">
+      <p class="footer__kicker">Want a walkthrough of your own project?</p>
+      <a class="footer__cta" data-hover data-wa target="_blank" rel="noopener"><span data-split>Let's talk</span></a>
+      <div class="footer__row">
+        <span>© <span data-year></span> Aangik Architects &amp; Engineers</span>
+        <a data-tel data-hover></a>
+        <a href="/" data-hover>Home ↑</a>
+      </div>
+    </footer>
+  </main>
+
+  <a class="wa-fab" data-wa target="_blank" rel="noopener" aria-label="Chat with Aangik on WhatsApp">WhatsApp us</a>
+
+  <script type="module" src="/src/walk.js"></script>
+</body>
+</html>

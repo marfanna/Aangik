@@ -2,6 +2,8 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { projects, studio, team, office, imgPath, imgSrcset } from './data.js'
+import { walkthroughs } from './walkthroughs.js'
+import { parseVideo, videoUrl, walkCardHTML } from './video.js'
 import { sizes } from './imageSizes.js'
 import { palettes } from './palettes.js'
 
@@ -27,18 +29,14 @@ const stories = Object.fromEntries(Object.entries(storyFiles).map(([path, md]) =
 
 // 3D walkthrough player: shows a poster first, loads the real video only on click
 const videoHTML = (v, poster, title) => `
-  <div class="vplayer" data-video="${encodeURIComponent(JSON.stringify(v))}">
+  <div class="vplayer" data-video="${encodeURIComponent(videoUrl(v))}">
     <img src="${poster}" alt="" loading="lazy" />
     <button class="vplayer__play" aria-label="Play the ${title} walkthrough"><span>▶</span> Play walkthrough</button>
   </div>`
 function playVideo(el) {
-  const v = JSON.parse(decodeURIComponent(el.dataset.video))
-  let html = ''
-  if (v.youtube) html = `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}?autoplay=1&rel=0" title="3D walkthrough" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
-  else if (v.facebook) html = `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.facebook)}&show_text=false&autoplay=true" title="3D walkthrough" allow="autoplay; fullscreen" allowfullscreen></iframe>`
-  else if (v.src) html = `<video src="${v.src}" controls autoplay playsinline></video>`
-  if (!html) return
-  el.innerHTML = html
+  const v = parseVideo(decodeURIComponent(el.dataset.video))
+  if (!v) return
+  el.innerHTML = v.embed
   el.classList.add('is-playing')
 }
 document.addEventListener('click', (e) => {
@@ -72,7 +70,10 @@ $$('[data-contact-line]').forEach((el) => { el.textContent = `${studio.phone} �
 /* ------------------------------------------------------------------ */
 /* Render work grid + index                                            */
 /* ------------------------------------------------------------------ */
-$('.work__list').innerHTML = projects.map((p, i) => {
+// Home shows only the first HOME_WORK projects (order in data.js); the rest live on /projects.html
+const HOME_WORK = 4
+const HOME_INDEX = 10
+$('.work__list').innerHTML = projects.slice(0, HOME_WORK).map((p, i) => {
   const [w, h] = size(p, p.cover)
   return `
   <a href="#work/${p.slug}" class="project ${h > w ? 'project--portrait' : ''}" data-i="${i}">
@@ -85,8 +86,9 @@ $('.work__list').innerHTML = projects.map((p, i) => {
   </a>`
 }).join('')
 $('.work__count').textContent = `(${pad(projects.length)})`
+$$('.work__all, .index__all').forEach((a) => { a.textContent = `See all ${projects.length} projects →` })
 
-$('.index__list').innerHTML = projects.map((p, i) => `
+$('.index__list').innerHTML = projects.slice(0, HOME_INDEX).map((p, i) => `
   <li class="index__row" data-i="${i}" data-hover>
     <span>${pad(i + 1)}</span><h3>${p.title}</h3><span>${p.location}</span><span>${p.year ?? '—'}</span>
   </li>`).join('')
@@ -115,15 +117,14 @@ const mapQ = encodeURIComponent(office.mapQuery)
 $('.visit__map iframe').src = `https://maps.google.com/maps?q=${mapQ}&z=17&output=embed`
 $$('[data-maplink]').forEach((a) => { a.href = office.mapLink || `https://www.google.com/maps/search/?api=1&query=${mapQ}` })
 
-const withVideo = projects.filter((p) => p.video)
-if (withVideo.length) {
+// Home preview of the walkthroughs page: newest 3 videos + "see all"
+if (walkthroughs.length) {
   $('.walks').hidden = false
-  $('.walks__grid').innerHTML = withVideo.map((p) => `
-    <article class="walk">
-      ${videoHTML(p.video, p.video.poster || imgPath(p, p.cover), p.title)}
-      <h3>${p.title}</h3><p>${p.type} — ${p.location}</p>
-    </article>`).join('')
+  $('.walks__grid').innerHTML = walkthroughs.slice(0, 3).map(walkCardHTML).join('')
+  $('.walks__all').textContent = `See all ${walkthroughs.length} walkthrough${walkthroughs.length > 1 ? 's' : ''} →`
 }
+// Pause smooth scrolling while a video is open full screen
+window.addEventListener('vmodal', (e) => (e.detail ? lenis?.stop() : lenis?.start()))
 
 /* ------------------------------------------------------------------ */
 /* Text splitting                                                      */
@@ -633,7 +634,8 @@ function openFromHash() {
   const i = projects.findIndex((p) => p.slug === m[1])
   if (i === -1) return
   history.replaceState(null, '', location.pathname)
-  openDetail(i, $(`.project[data-i="${i}"] .project__media`))
+  // Projects not shown on the home page grow from the centre of the screen
+  openDetail(i, $(`.project[data-i="${i}"] .project__media`) || $('.detail__center'))
 }
 
 window.addEventListener('hashchange', () => { if (current === -1) openFromHash() })

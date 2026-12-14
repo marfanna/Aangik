@@ -35,9 +35,10 @@
   <nav class="menu" aria-hidden="true">
     <ul class="menu__links">
       <li><a href="#work" data-hover><span>Work</span></a></li>
-      <li><a href="#index" data-hover><span>Index</span></a></li>
+      <li><a href="/projects.html" data-hover><span>All projects</span></a></li>
       <li><a href="#about" data-hover><span>Studio</span></a></li>
       <li><a href="#services" data-hover><span>Services</span></a></li>
+      <li><a href="/walkthroughs.html" data-hover><span>Walkthroughs</span></a></li>
       <li><a href="#team" data-hover><span>Team</span></a></li>
       <li><a href="#visit" data-hover><span>Visit</span></a></li>
       <li><a href="#contact" data-hover><span>Contact</span></a></li>
@@ -45,6 +46,7 @@
     <p class="menu__foot" data-contact-line></p>
   </nav>
 
+  <span class="detail__center" aria-hidden="true"></span>
   <main id="top">
     <!-- Hero -->
     <section class="hero">
@@ -84,6 +86,7 @@
         <span>(01)</span><h2 data-split>Selected Work</h2><span class="work__count"></span>
       </header>
       <div class="work__list"></div>
+      <div class="work__more"><a href="/projects.html" class="work__all visit__btn" data-hover>See all projects →</a></div>
     </section>
 
     <!-- Index list with hover preview -->
@@ -92,6 +95,7 @@
         <span>(02)</span><h2 data-split>Index</h2><span>Sylhet — Chattak — Moulvibazar</span>
       </header>
       <ul class="index__list"></ul>
+      <div class="work__more work__more--index"><a href="/projects.html" class="index__all visit__btn" data-hover>See all projects →</a></div>
       <div class="preview" aria-hidden="true"><img alt="" /></div>
     </section>
 
@@ -100,7 +104,8 @@
       <header class="section-head">
         <span>(3D)</span><h2 data-split>Walkthroughs</h2><span>Step inside before it's built</span>
       </header>
-      <div class="walks__grid"></div>
+      <div class="walks__grid wgrid"></div>
+      <div class="walks__more"><a class="walks__all visit__btn" href="/walkthroughs.html" data-hover>See all walkthroughs →</a></div>
     </section>
 
     <!-- About -->
