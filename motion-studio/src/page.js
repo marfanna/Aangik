@@ -13,7 +13,7 @@ export const $ = (s, el = document) => el.querySelector(s)
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 export const pad = (n) => String(n).padStart(2, '0')
 export const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-export const waLink = (text) => `https://wa.me/${studio.phoneRaw}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+export const waLink = (text) => `https://wa.me/${studio.whatsappRaw}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 
 /* contact links + year */
 $$('[data-wa]').forEach((a) => { a.href = waLink() })

@@ -55,7 +55,7 @@ const finePointer = matchMedia('(pointer: fine)').matches
 const pad = (n) => String(n).padStart(2, '0')
 const size = (p, n) => sizes[p.slug]?.[n] || [1600, 1000]
 const isPortrait = (p, n) => { const [w, h] = size(p, n); return h > w }
-const waLink = `https://wa.me/${studio.phoneRaw}`
+const waLink = `https://wa.me/${studio.whatsappRaw}`
 
 /* ------------------------------------------------------------------ */
 /* Contact details                                                     */

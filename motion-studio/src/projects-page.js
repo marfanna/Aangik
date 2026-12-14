@@ -15,7 +15,7 @@ const pad = (n) => String(n).padStart(2, '0')
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /* contact links + year */
-$$('[data-wa]').forEach((a) => { a.href = `https://wa.me/${studio.phoneRaw}` })
+$$('[data-wa]').forEach((a) => { a.href = `https://wa.me/${studio.whatsappRaw}` })
 $$('[data-tel]').forEach((a) => { a.href = `tel:+${studio.phoneRaw}`; a.textContent = studio.phone })
 $$('[data-tel2]').forEach((a) => { a.href = `tel:+${studio.phone2Raw}`; a.textContent = studio.phone2 })
 $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear() })
