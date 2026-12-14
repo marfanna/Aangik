@@ -109,6 +109,7 @@ $('.team__grid').innerHTML = team.map((g) => `
           </div>
           <h4 class="member__name">${m.name}</h4>
           ${m.role ? `<p class="member__role">${m.role}${m.creds ? `,<br>${m.creds}` : ''}</p>` : ''}
+          ${m.phone ? `<a class="member__phone" href="tel:${m.phone.replace(/[^+\d]/g, '')}" data-hover>${m.phone}</a>` : ''}
         </article>`).join('')}
     </div>
   </div>`).join('')

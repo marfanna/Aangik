@@ -26,7 +26,7 @@ export const team = [
   {
     group: 'Principals',
     members: [
-      { name: 'Ar. Noor Mohammad', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', photo: null },
+      { name: 'Ar. Noor Mohammad', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', phone: '+880 1670-411906', photo: null },
       { name: 'Ar. Mehedi Hasan', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', photo: null },
     ],
   },

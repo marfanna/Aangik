@@ -599,3 +599,11 @@ html.vmodal-open { overflow: hidden; }
   .work__more { padding-top: 8vh; }
   .ptools { flex-direction: column; }
 }
+
+/* ---------- logo ---------- */
+.nav__logo { display: inline-flex; align-items: center; gap: 12px; }
+.nav__mark { width: auto; height: 52px; }
+.preloader__name { display: flex; align-items: center; gap: 14px; }
+.preloader__mark { width: auto; height: 46px; }
+@media (max-width: 800px) { .nav__mark { height: 40px; } .nav__logo { gap: 9px; } }
+.member__phone { display: inline-block; margin-top: 10px; font-size: 15px; color: var(--accent); border-bottom: 1px solid currentColor; }
