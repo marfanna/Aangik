@@ -137,12 +137,17 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .project__media { position: relative; overflow: hidden; background: #d6d4cc; }
 .project__media img { transform: scale(1.25); will-change: transform; }
 .project__meta {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: baseline;
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: baseline;
   padding-top: 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em;
 }
-.project__meta h3 { font-size: clamp(24px, 2.6vw, 40px); font-weight: 700; letter-spacing: -.03em; text-transform: none; }
+.project__meta h3 {
+  font-size: clamp(24px, 2.6vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; text-transform: none;
+  transition: color .4s, translate .6s var(--ease);
+}
+.project__meta > span:last-child { grid-column: 2; color: var(--muted); }
 .project__num { color: var(--accent); font-weight: 700; }
-.project:hover .project__meta h3 { font-family: var(--serif); font-style: italic; font-weight: 400; }
+/* hover: colour + slide only, never a font swap (a font swap changes line wrapping and makes the page jump) */
+.project:hover .project__meta h3 { color: var(--accent); translate: 10px 0; }
 
 /* ---------- index ---------- */
 .index__list { list-style: none; padding: 0 var(--pad); }
@@ -185,7 +190,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .service p { max-width: 440px; color: #4a4943; }
 .service__num { color: var(--accent); font-weight: 700; font-size: 13px; }
 .service:hover { padding-left: 24px; }
-.service:hover h3 { font-family: var(--serif); font-style: italic; font-weight: 400; }
+.service h3 { transition: color .4s; }
+.service:hover h3 { color: var(--accent); }
 
 /* ---------- footer ---------- */
 .footer { background: var(--ink); color: var(--bg); padding: 20vh var(--pad) var(--pad); margin-top: 18vh; }
