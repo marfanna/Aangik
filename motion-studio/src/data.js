@@ -19,12 +19,29 @@ export const office = {
   mapLink: null,
 }
 
-// Team — add people here. Photos: put files in /public/team/ and set photo: '/team/name.jpg'
-// (portrait, roughly 4:5). Without a photo, the card shows the person's initials.
+// Team, in groups. Add people to a group, or add a new group.
+// Photos: put files in /public/team/ and set photo: '/team/name.jpg' (portrait, roughly 4:5).
+// Without a photo, the card shows the person's initials.
 export const team = [
-  { name: 'Ar. Noor Mohammad', role: 'Architect', photo: null },
-  { name: 'Engr. Shafiqul Islam', role: 'Structural Design & Consultant', photo: null },
-  { name: 'Mehedi Hasan', role: 'Interior Designer', photo: null },
+  {
+    group: 'Principals',
+    members: [
+      { name: 'Ar. Noor Mohammad', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', photo: null },
+      { name: 'Ar. Mehedi Hasan', role: 'Senior Architect & Partner', creds: 'AMIAB, B.Arch', photo: null },
+    ],
+  },
+  {
+    group: 'Architects',
+    members: [
+      { name: 'Ar. Nurul Alam Chowdhury', role: 'Senior Architect', creds: 'AMIAB, B.Arch', photo: null },
+    ],
+  },
+  {
+    group: 'Civil Engineers',
+    members: [
+      { name: 'Engr. Md. Shafiqul Islam Titu', role: 'Civil Engineer', creds: 'B.Sc in Civil Engineering', photo: null },
+    ],
+  },
 ]
 
 export const projects = [

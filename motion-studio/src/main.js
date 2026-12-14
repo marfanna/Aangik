@@ -94,15 +94,22 @@ $('.index__list').innerHTML = projects.map((p, i) => `
 /* ------------------------------------------------------------------ */
 /* Team + office map                                                   */
 /* ------------------------------------------------------------------ */
-const initials = (name) => name.replace(/^(Ar|Engr|Dr|Mr|Ms|Mrs)\.\s*/i, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-$('.team__grid').innerHTML = team.map((m) => `
-  <article class="member">
-    <div class="member__photo">
-      ${m.photo ? `<img src="${m.photo}" alt="${m.name}" loading="lazy" />` : `<span class="member__initials" aria-hidden="true">${initials(m.name)}</span>`}
+// Initials skip titles like "Ar." / "Engr." / "Md."
+const initials = (name) => name.replace(/\b(Ar|Engr|Md|Dr|Mr|Ms|Mrs)\.\s*/gi, '').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+$('.team__grid').innerHTML = team.map((g) => `
+  <div class="team__group">
+    <h3 class="team__group-title">${g.group}</h3>
+    <div class="team__members">
+      ${g.members.map((m) => `
+        <article class="member">
+          <div class="member__photo">
+            ${m.photo ? `<img src="${m.photo}" alt="${m.name}" loading="lazy" />` : `<span class="member__initials" aria-hidden="true">${initials(m.name)}</span>`}
+          </div>
+          <h4 class="member__name">${m.name}</h4>
+          ${m.role ? `<p class="member__role">${m.role}${m.creds ? `,<br>${m.creds}` : ''}</p>` : ''}
+        </article>`).join('')}
     </div>
-    <h3 class="member__name">${m.name}</h3>
-    ${m.role ? `<p class="member__role">${m.role}</p>` : ''}
-  </article>`).join('')
+  </div>`).join('')
 
 const mapQ = encodeURIComponent(office.mapQuery)
 $('.visit__map iframe').src = `https://maps.google.com/maps?q=${mapQ}&z=17&output=embed`

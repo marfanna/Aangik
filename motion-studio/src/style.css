@@ -400,20 +400,26 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 }
 
 /* ---------- team ---------- */
-.team__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5vh var(--pad); padding: 0 var(--pad); }
+/* dark section, grouped like: Principals / Architects / Civil Engineers */
+.team { background: var(--ink); color: var(--bg); margin-top: 18vh; padding-bottom: 14vh; }
+.team .section-head { padding-top: 16vh; }
+.team__grid { padding: 0 var(--pad); }
+.team__group { display: grid; grid-template-columns: 1fr 3fr; gap: var(--pad); padding: 7vh 0; border-top: 1px solid #ffffff22; }
+.team__group-title { font-size: clamp(30px, 3vw, 48px); font-weight: 400; letter-spacing: -.02em; line-height: 1; }
+.team__members { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px)); gap: 6vh calc(var(--pad) * 1.5); }
 .member__photo {
-  position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink);
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #26262a;
   display: grid; place-items: center;
 }
 .member__photo img { filter: grayscale(1); transition: filter .6s, transform 1.2s var(--ease); }
 .member:hover .member__photo img { filter: none; transform: scale(1.04); }
 .member__initials {
-  font-size: clamp(64px, 8vw, 140px); font-weight: 900; letter-spacing: -.06em; color: var(--bg);
+  font-size: clamp(56px, 5vw, 96px); font-weight: 900; letter-spacing: -.06em; color: #ffffff30;
   transition: color .5s;
 }
 .member:hover .member__initials { color: var(--accent); }
-.member__name { margin-top: 16px; font-size: clamp(20px, 1.8vw, 28px); font-weight: 700; letter-spacing: -.03em; }
-.member__role { margin-top: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.member__name { margin-top: 22px; font-size: 19px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+.member__role { margin-top: 4px; font-size: 16px; font-weight: 400; line-height: 1.4; color: #ffffffa8; }
 
 /* ---------- visit / office map ---------- */
 .visit__grid { display: grid; grid-template-columns: 1fr 2fr; gap: var(--pad); padding: 0 var(--pad); align-items: stretch; }
@@ -436,10 +442,13 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .menu__links a { font-size: clamp(40px, min(11vw, 11vh), 150px); }
 
 @media (max-width: 800px) {
-  .team__grid { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
-  .member__initials { font-size: 18vw; }
-  .member__name { font-size: 17px; }
-  .member__role { font-size: 11px; }
+  .team { margin-top: 10vh; padding-bottom: 8vh; }
+  .team .section-head { padding-top: 10vh; }
+  .team__group { grid-template-columns: 1fr; gap: 20px; padding: 5vh 0; }
+  .team__members { grid-template-columns: 1fr 1fr; gap: 28px 14px; }
+  .member__initials { font-size: 14vw; }
+  .member__name { margin-top: 12px; font-size: 16px; }
+  .member__role { font-size: 13px; }
   .visit__grid { grid-template-columns: 1fr; }
   .visit__btn { margin-top: 28px; }
   .visit__map { min-height: 340px; }
