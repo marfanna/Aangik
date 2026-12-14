@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aangik — Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- 1. Preloader -->
+  <div class="preloader" aria-hidden="true">
+    <div class="preloader__count"><span>0</span>%</div>
+    <div class="preloader__bar"><i></i></div>
+  </div>
+
+  <!-- Custom cursor -->
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+
+  <!-- Nav -->
+  <header class="nav">
+    <a href="#top" class="nav__logo" data-hover>Aangik<sup>®</sup></a>
+    <span class="nav__clock" aria-hidden="true"></span>
+    <button class="nav__menu" data-hover aria-expanded="false">Menu</button>
+  </header>
+
+  <!-- Full-screen menu -->
+  <nav class="menu" aria-hidden="true">
+    <ul class="menu__links">
+      <li><a href="#work" data-hover><span>Work</span></a></li>
+      <li><a href="#index" data-hover><span>Index</span></a></li>
+      <li><a href="#about" data-hover><span>Studio</span></a></li>
+      <li><a href="#contact" data-hover><span>Contact</span></a></li>
+    </ul>
+    <p class="menu__foot">hello@aangik.com — Copenhagen / Remote</p>
+  </nav>
+
+  <main id="top">
+    <!-- 2. Hero -->
+    <section class="hero">
+      <h1 class="hero__title" aria-label="Aangik Design Studio">
+        <span class="line" data-split>Aangik</span>
+        <span class="line line--indent" data-split>Design</span>
+        <span class="line" data-split>Studio<em>®</em></span>
+      </h1>
+      <div class="hero__bottom">
+        <p class="hero__intro" data-fade>
+          An independent practice for spatial design and digital craft.
+          We shape buildings, objects and the screens around them —
+          slowly, carefully, and always on purpose.
+        </p>
+        <div class="hero__scroll" data-fade>
+          <span>Scroll &amp; Discover</span>
+          <i class="hero__scroll-line"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Architecture — Interiors — Objects — Digital — </span>
+        <span>Architecture — Interiors — Objects — Digital — </span>
+      </div>
+    </div>
+
+    <!-- 3. Selected work (rendered from data.js) -->
+    <section class="work" id="work">
+      <header class="section-head">
+        <span>(01)</span><h2 data-split>Selected Work</h2><span class="work__count"></span>
+      </header>
+      <div class="work__list"></div>
+    </section>
+
+    <!-- 4. Index list with hover preview -->
+    <section class="index" id="index">
+      <header class="section-head">
+        <span>(02)</span><h2 data-split>Index</h2><span>2019 — 2026</span>
+      </header>
+      <ul class="index__list"></ul>
+      <div class="preview" aria-hidden="true"><img alt="" /></div>
+    </section>
+
+    <!-- 5. About: words light up on scroll -->
+    <section class="about" id="about">
+      <span class="about__tag">(03) Studio</span>
+      <p class="about__text" data-words>
+        We believe good work feels inevitable. Every line, surface and pixel
+        earns its place — nothing added for decoration, nothing missing that
+        matters. Small team, long relationships, honest materials.
+      </p>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+      <p class="footer__kicker">Have a project in mind?</p>
+      <a href="mailto:hello@aangik.com" class="footer__cta" data-hover>
+        <span data-split>Let's talk</span>
+      </a>
+      <div class="footer__row">
+        <span>© 2026 Aangik Studio</span>
+        <span>Instagram — LinkedIn — Are.na</span>
+        <a href="#top" data-hover>Back to top ↑</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 6. Project detail overlay (FLIP target) -->
+  <article class="detail" aria-hidden="true" data-lenis-prevent>
+    <button class="detail__close" data-hover>Close ✕</button>
+    <div class="detail__media"><img alt="" /></div>
+    <div class="detail__body">
+      <div class="detail__meta"><span class="detail__num"></span><span class="detail__cat"></span></div>
+      <h2 class="detail__title"></h2>
+      <p class="detail__text"></p>
+      <button class="detail__next" data-hover>Next project →</button>
+    </div>
+  </article>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
